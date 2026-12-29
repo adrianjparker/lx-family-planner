@@ -114,6 +114,7 @@ export function useNavigationTabs() {
     },
     { id: 'family-life', label: t('navigation.childFamilyLife'), icon: HeartHandshake },
     { id: 'calendar', label: t('navigation.childCalendar'), icon: Calendar },
+    { id: 'meals', label: t('navigation.meals'), icon: UtensilsCrossed },
     { id: 'chat', label: t('navigation.childChat'), icon: MessageSquare },
     { id: 'board', label: t('navigation.board'), icon: Pin }
   ];

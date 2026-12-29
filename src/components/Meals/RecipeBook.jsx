@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useFamily } from '../../context/FamilyContext';
 import CookingModeModal from './CookingModeModal';
+import MealVotes from './MealOpinions';
+import { canManageFamily } from '../../constants/roles';
 import {
   BookOpen,
   Plus,
@@ -66,8 +68,12 @@ export default function RecipeBook() {
     updateRecipe,
     deleteRecipe,
     addMealIngredientsToShopping,
+    members,
+    activeMember,
+    setMealPreference,
     showToast
   } = useFamily();
+  const [quickMeal, setQuickMeal] = useState('');
   const initialShareTarget = useRef(
     recipeShareTargetFromUrl(window.location.href)
   );
@@ -97,8 +103,8 @@ export default function RecipeBook() {
 
   // Manual Form State
   const [manualTitle, setManualTitle] = useState('');
-  const [manualPrepTime, setManualPrepTime] = useState('30 Min');
-  const [manualServings, setManualServings] = useState('4 Portionen');
+  const [manualPrepTime, setManualPrepTime] = useState(t('recipeBook.card.defaultPrepTime'));
+  const [manualServings, setManualServings] = useState(t('recipeBook.card.defaultServings'));
   const [manualImage, setManualImage] = useState('');
   const [manualIngredients, setManualIngredients] = useState(['']);
   const [manualInstructions, setManualInstructions] = useState(['']);
@@ -253,13 +259,25 @@ export default function RecipeBook() {
 
   const resetRecipeEditor = () => {
     setManualTitle('');
-    setManualPrepTime('30 Min');
-    setManualServings('4 Portionen');
+    setManualPrepTime(t('recipeBook.card.defaultPrepTime'));
+    setManualServings(t('recipeBook.card.defaultServings'));
     setManualImage('');
     setManualIngredients(['']);
     setManualInstructions(['']);
     setEditingRecipe(null);
     setImportDraft(null);
+  };
+
+  const addQuickMeal = async event => {
+    event.preventDefault();
+    if (!quickMeal.trim()) return;
+    const saved = await addRecipe({
+      title: quickMeal.trim(),
+      image: '',
+      ingredients: [],
+      instructions: []
+    });
+    if (saved) setQuickMeal('');
   };
 
   const openCreateRecipe = () => {
@@ -347,6 +365,8 @@ export default function RecipeBook() {
             sourceUrl: importDraft.sourceUrl || '',
             source: importDraft.platform === 'facebook'
               ? 'facebook-reel'
+              : importDraft.platform === 'instagram'
+                ? 'instagram-post'
               : importDraft.platform === 'shared-recipe'
                 ? 'shared-recipe'
                 : 'recipe-import'
@@ -586,6 +606,27 @@ export default function RecipeBook() {
 
       {/* TAB 1: BROWSE RECIPES */}
       {activeTab === 'browse' && (
+        <form className="card meal-quick-add" onSubmit={addQuickMeal}>
+          <label className="form-label" htmlFor="meal-quick-add">
+            {t('recipeBook.quickAdd.label')}
+          </label>
+          <div>
+            <input
+              id="meal-quick-add"
+              className="form-input"
+              value={quickMeal}
+              onChange={event => setQuickMeal(event.target.value)}
+              placeholder={t('recipeBook.quickAdd.placeholder')}
+              maxLength={160}
+            />
+            <button type="submit" className="btn-primary" disabled={!quickMeal.trim()}>
+              <Plus size={16} /> {t('recipeBook.quickAdd.submit')}
+            </button>
+          </div>
+          <small>{t('recipeBook.quickAdd.hint')}</small>
+        </form>
+      )}
+      {activeTab === 'browse' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 20 }}>
           {savedRecipes.map(recipe => (
             <div key={recipe.id} className="card" style={{ padding: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -623,6 +664,13 @@ export default function RecipeBook() {
                       <Users size={14} /> {recipe.servings || t('recipeBook.card.defaultServings')}
                     </span>
                   </div>
+                  <MealVotes
+                    recipe={recipe}
+                    members={members}
+                    activeMember={activeMember}
+                    canVoteForOthers={canManageFamily(activeMember)}
+                    onVote={setMealPreference}
+                  />
                 </div>
 
                 <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
@@ -687,6 +735,7 @@ export default function RecipeBook() {
             {t('recipeBook.import.description')}
           </p>
           <div className="recipe-platform-chips" aria-label={t('recipeBook.import.platformsAria')}>
+            <span className="instagram">Instagram</span>
             <span className="facebook">Facebook Reels</span>
             <span className="pinterest">Pinterest</span>
             <span>Chefkoch</span>
@@ -716,7 +765,10 @@ export default function RecipeBook() {
               />
             </div>
 
-            <details className="recipe-social-caption">
+            <details
+              className="recipe-social-caption"
+              open={/instagram\.com|instagr\.am/i.test(urlInput) || undefined}
+            >
               <summary>
                 <span>{t('recipeBook.import.socialTextTitle')}</span>
                 <small>{t('recipeBook.import.socialTextSummary')}</small>
@@ -823,6 +875,8 @@ export default function RecipeBook() {
                 <span className="recipe-import-review-kicker">
                   {importDraft.platform === 'facebook'
                     ? t('recipeBook.review.facebookKicker')
+                    : importDraft.platform === 'instagram'
+                      ? t('recipeBook.review.instagramKicker')
                     : importDraft.platform === 'shared-recipe'
                       ? t('recipeBook.review.sharedKicker')
                     : t('recipeBook.review.kicker')}

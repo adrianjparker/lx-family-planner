@@ -113,6 +113,21 @@
     "reminderTitle": "🗑️ Erinnerung: {{title}}",
     "reminderBody": "Abholung {{lead}}. Bitte rechtzeitig rausstellen."
   },
+  "recipeImport": {
+    "linkIncomplete": "Bitte gib einen vollständigen Rezept-Link ein.",
+    "httpsRequired": "Rezept-Links müssen mit https:// beginnen.",
+    "notFound": "Die Rezeptseite konnte nicht gefunden werden.",
+    "noAnswer": "Die Rezeptseite antwortet gerade nicht.",
+    "blocked": "Die Rezeptseite blockiert den automatischen Import.",
+    "noRecipe": "Auf dieser Seite wurden keine lesbaren Rezeptdaten gefunden. Unterstützt werden Schema.org- und h-recipe-Seiten.",
+    "facebookReview": "Aus einem Facebook-Beitrag übernommen. Bitte Zutaten und Zubereitung vor dem Speichern prüfen.",
+    "facebookNoCaption": "Facebook hat nur den Reel-Link geliefert oder verlangt eine Anmeldung. Teile das Reel direkt über die Android-App; wenn Facebook die Beschreibung mitsendet, erstellt LX daraus einen prüfbaren Entwurf.",
+    "instagramReview": "Aus einem Instagram-Beitrag übernommen. Bitte Zutaten und Zubereitung vor dem Speichern prüfen.",
+    "instagramNoCaption": "Instagram gibt den Text dieses Beitrags nicht ohne Anmeldung heraus. Kopiere die Beschreibung aus Instagram, füge sie im Textfeld unter dem Link ein und starte den Import erneut.",
+    "instagramNoRecipe": "In diesem Instagram-Beitrag wurden keine Zutaten erkannt. Kopiere die vollständige Beschreibung in das Textfeld unter dem Link oder lege das Gericht von Hand an.",
+    "noIngredients": "In der Beschreibung wurde keine eindeutige Zutatenliste erkannt.",
+    "noMethod": "Die Zubereitung steht offenbar nur im Reel und muss ergänzt werden."
+  },
   "errors": {
     "calendarImportInvalid": "Die Kalenderdatei ist ungültig oder enthält nicht unterstützte Daten.",
     "calendarImportedScheduleLocked": "Der Zeitplan einer importierten ICS-Serie kann hier nicht geändert werden.",

@@ -1,4 +1,23 @@
 {
+  "opinions": {
+    "none": "还没有投票",
+    "likes": "喜欢",
+    "dislikes": "不喜欢",
+    "own": "你喜欢吗？",
+    "everyone": "替他人设置",
+    "likeAria": "{{name}} 喜欢 {{meal}}",
+    "dislikeAria": "{{name}} 不喜欢 {{meal}}"
+  },
+  "favourites": {
+    "title": "你喜欢吃什么？",
+    "description": "给每道菜点赞或点踩，有助于安排一周的菜单。",
+    "empty": "列表中还没有菜品。"
+  },
+  "attendance": {
+    "away": "{{name}} 可能不在：",
+    "family": "全家：",
+    "allDay": "全天"
+  },
   "planner": {
     "tabs": {
       "weeklyPlan": "每周膳食计划（{{household}}）",
@@ -27,16 +46,23 @@
     "modal": {
       "title": "添加菜品：{{day}}（{{meal}}）",
       "chooseFromBook": "从食谱书中选择",
-      "recipePlaceholderOption": "-- 从食谱书中选择食谱 --",
+      "search": "搜索菜品……",
+      "noMatches": "没有匹配的菜品。",
       "customLabel": "或自己输入菜品",
       "customPlaceholder": "例如：配苹果酱的煎饼…",
-      "ingredientsLabel": "食材（用逗号分隔，用于购物清单）",
+      "ingredientsLabel": "购物清单食材（每行一个）",
       "ingredientsPlaceholder": "例如：500克面粉、4个鸡蛋、1升牛奶…",
       "saving": "保存中…",
       "removeEntry": "删除条目"
     }
   },
   "recipeBook": {
+    "quickAdd": {
+      "label": "将菜品加入列表",
+      "placeholder": "例如：鱼派",
+      "submit": "添加",
+      "hint": "只填名称即可。之后可以补充食材和做法，或导入食谱。"
+    },
     "image": {
       "noImageAria": "{{title}}（无图片）",
       "unavailable": "食谱图片不可用"
@@ -108,16 +134,16 @@
       "importRunningAria": "正在导入",
       "kicker": "食谱搜索",
       "title": "从网页导入食谱",
-      "description": "粘贴食谱链接、Pinterest 收藏或公开的 Facebook Reel。保存前社交媒体内容都会打开供审核。",
+      "description": "粘贴食谱链接、Pinterest 图钉、Instagram 帖子或公开的 Facebook Reel。社交媒体内容在保存前始终会先供您检查。",
       "platformsAria": "支持的网站示例",
       "morePlatforms": "更多食谱网站",
       "howto": "<strong>安卓上无需复制：</strong>只需安装一次 LX 应用。然后通过<b>分享 → LX Familie</b>从食谱网站、Pinterest 或 Facebook 导入。",
       "urlLabel": "公开食谱链接",
       "urlPlaceholder": "https://www.pinterest.de/pin/... 或食谱页面",
-      "socialTextTitle": "添加 Facebook 说明文字",
-      "socialTextSummary": "适用于 Facebook 只分享链接的情况",
+      "socialTextTitle": "粘贴 Instagram 或 Facebook 说明文字",
+      "socialTextSummary": "通常需要，因为 Instagram 很少随链接提供文字",
       "socialTextLabel": "Reel 的说明文字或食谱文本",
-      "socialTextPlaceholder": "粘贴 Reel 说明中的标题、食材和做法…",
+      "socialTextPlaceholder": "粘贴说明中的标题、食材和做法……",
       "socialTextHint": "文本保存在你的 LX 服务器上，并以可编辑的草稿形式打开。",
       "submitLoading": "正在读取食谱…",
       "submit": "立即导入食谱",
@@ -126,6 +152,7 @@
     "review": {
       "kicker": "已导入的草稿",
       "facebookKicker": "从 Facebook Reels 读取",
+      "instagramKicker": "来自 Instagram",
       "sharedKicker": "从 My Recipe Box 分享",
       "title": "检查一次，然后保存",
       "description": "Reel 说明可能缺少用量、顺序或个别步骤。请在下方补充缺失的内容。",

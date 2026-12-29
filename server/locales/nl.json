@@ -113,6 +113,21 @@
     "reminderTitle": "🗑️ Herinnering: {{title}}",
     "reminderBody": "Ophaling {{lead}}. Zet het op tijd buiten."
   },
+  "recipeImport": {
+    "linkIncomplete": "Voer een volledige receptlink in.",
+    "httpsRequired": "Receptlinks moeten met https:// beginnen.",
+    "notFound": "De receptpagina is niet gevonden.",
+    "noAnswer": "De receptpagina reageert op dit moment niet.",
+    "blocked": "De receptpagina blokkeert automatisch importeren.",
+    "noRecipe": "Geen leesbaar recept op deze pagina gevonden. Je kunt het gerecht met de hand toevoegen.",
+    "facebookReview": "Overgenomen uit een Facebook-bericht. Controleer ingrediënten en bereiding voor het opslaan.",
+    "facebookNoCaption": "Facebook gaf alleen de link of vraagt om in te loggen. Kopieer het bijschrift naar het tekstveld onder de link en probeer het opnieuw.",
+    "instagramReview": "Overgenomen uit een Instagram-bericht. Controleer ingrediënten en bereiding voor het opslaan.",
+    "instagramNoCaption": "Instagram deelt de tekst van dit bericht niet zonder inloggen. Kopieer het bijschrift, plak het in het tekstveld onder de link en importeer opnieuw.",
+    "instagramNoRecipe": "Geen ingrediënten gevonden in dit Instagram-bericht. Plak het volledige bijschrift onder de link of voeg het gerecht met de hand toe.",
+    "noIngredients": "Geen duidelijke ingrediëntenlijst in het bijschrift gevonden.",
+    "noMethod": "De bereiding staat waarschijnlijk alleen in de video en moet worden aangevuld."
+  },
   "errors": {
     "calendarImportInvalid": "Het kalenderbestand is ongeldig of bevat niet-ondersteunde gegevens.",
     "calendarImportedScheduleLocked": "Het schema van een geïmporteerde ICS-reeks kan hier niet worden gewijzigd.",

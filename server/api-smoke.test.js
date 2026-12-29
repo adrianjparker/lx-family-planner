@@ -2208,10 +2208,53 @@ test('family flow stays isolated, authorized and internally consistent', async (
     headers: authenticatedHeaders
   });
 
+  const votedRecipe = await request('/api/resources/savedRecipes', {
+    method: 'POST',
+    headers: authenticatedHeaders,
+    body: JSON.stringify({
+      id: 'recipe-votes',
+      title: 'Fischauflauf',
+      preferences: { [childTwo.id]: 'like' }
+    })
+  }, 201);
+  assert.equal(votedRecipe.body.record.preferences, undefined);
+  const vote = (memberId, preference, status = 200) => request(
+    '/api/recipes/recipe-votes/preference',
+    {
+      method: 'POST',
+      headers: authenticatedHeaders,
+      body: JSON.stringify({ memberId, preference })
+    },
+    status
+  );
+  await vote('missing-member', 'like', 400);
+  const adultVote = await vote(childTwo.id, 'dislike');
+  assert.deepEqual(adultVote.body.record.preferences, {
+    [childTwo.id]: 'dislike'
+  });
+  const editedRecipe = await request('/api/resources/savedRecipes/recipe-votes', {
+    method: 'PATCH',
+    headers: authenticatedHeaders,
+    body: JSON.stringify({ title: 'Fischpastete', preferences: {} })
+  });
+  assert.deepEqual(editedRecipe.body.record.preferences, {
+    [childTwo.id]: 'dislike'
+  });
+
   await request('/api/auth/member', {
     method: 'POST',
     headers: authenticatedHeaders,
     body: JSON.stringify({ memberId: childOne.id })
+  });
+  const childVote = await vote(childOne.id, 'like');
+  assert.deepEqual(childVote.body.record.preferences, {
+    [childTwo.id]: 'dislike',
+    [childOne.id]: 'like'
+  });
+  await vote(childTwo.id, 'like', 403);
+  const clearedVote = await vote(childOne.id, '');
+  assert.deepEqual(clearedVote.body.record.preferences, {
+    [childTwo.id]: 'dislike'
   });
   const childDashboard = await request('/api/bootstrap', {
     headers: authenticatedHeaders

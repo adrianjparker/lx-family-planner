@@ -144,6 +144,7 @@ const FAMILY_VIEWS = new Set([
 ]);
 const YOUNG_PROFILE_VIEWS = new Set([
   'dashboard',
+  'meals',
   'tasks',
   'family-life',
   'calendar',

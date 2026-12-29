@@ -74,8 +74,13 @@ import {
 import {
   extractSharedRecipeDraft,
   importRecipePreviewImage,
-  importRecipeFromUrl
+  importRecipeFromUrl,
+  localizeRecipeImportMessage
 } from './recipeImporter.js';
+import {
+  memberCanEat,
+  normalizeMealPreference
+} from '../shared/mealPreferences.js';
 import {
   closePinnedResponse,
   fetchPinnedTarget,
@@ -8493,6 +8498,11 @@ export function createApp() {
     if (FAMILY_LIFE_TYPES.has(req.params.type)) {
       input = sanitizeFamilyLifeRecord(req, req.params.type, input);
     }
+    if (req.params.type === 'savedRecipes') {
+      // Opinions only change through the preference endpoint.
+      const { preferences: _preferences, ...recipe } = input;
+      input = recipe;
+    }
     if (req.params.type === 'rewards') {
       input = sanitizeRewardRecord(req.session.familyId, input);
     }
@@ -8778,6 +8788,9 @@ export function createApp() {
         },
         existing
       );
+    } else if (req.params.type === 'savedRecipes') {
+      const { preferences: _preferences, ...recipe } = ensureObject(req.body);
+      changes = recipe;
     } else {
       changes = ensureObject(req.body);
     }
@@ -11742,13 +11755,71 @@ export function createApp() {
 
   app.post('/api/recipes/import', requireAuth, async (req, res) => {
     const rawUrl = requireText(req.body?.url, translate('fields.url'), 2000);
-    const imported = await importRecipeFromUrl(rawUrl, {
-      title: cleanText(req.body?.sharedTitle, '', 240),
-      text: String(req.body?.sharedText || '').trim().slice(0, 12_000)
-    });
+    let imported;
+    try {
+      imported = await importRecipeFromUrl(rawUrl, {
+        title: cleanText(req.body?.sharedTitle, '', 240),
+        text: String(req.body?.sharedText || '').trim().slice(0, 12_000)
+      });
+    } catch (error) {
+      error.message = localizeRecipeImportMessage(error.message, translate);
+      throw error;
+    }
     res.json({
       success: true,
-      ...imported
+      ...imported,
+      warnings: (imported.warnings || []).map(warning =>
+        localizeRecipeImportMessage(warning, translate)
+      )
+    });
+  });
+
+  // Opinions are stored per profile. Everyone sets their own; adults can also
+  // set them for others, for example for small children without a login.
+  app.post('/api/recipes/:recipeId/preference', requireAuth, (req, res) => {
+    const activeMember = req.session.memberId
+      ? getMember(req.session.familyId, req.session.memberId)
+      : null;
+    const memberId = cleanText(req.body?.memberId, req.session.memberId || '', 100);
+    const target = memberId ? getMember(req.session.familyId, memberId) : null;
+    if (!activeMember || !target || !memberCanEat(target)) {
+      return res.status(400).json({
+        success: false,
+        error: translate('errors.selectedFamilyProfileNotFound')
+      });
+    }
+    if (target.id !== activeMember.id && !isAdultMember(activeMember)) {
+      return res.status(403).json({
+        success: false,
+        error: translate('errors.entriesManagedByAdult')
+      });
+    }
+    const recipe = getRecord(
+      req.session.familyId,
+      'savedRecipes',
+      req.params.recipeId
+    );
+    if (!recipe) {
+      return res.status(404).json({
+        success: false,
+        error: translate('errors.entryNotFound')
+      });
+    }
+    const preferences = { ...(recipe.preferences || {}) };
+    const preference = normalizeMealPreference(req.body?.preference);
+    if (preference) preferences[target.id] = preference;
+    else delete preferences[target.id];
+    const record = updateRecord(
+      req.session.familyId,
+      'savedRecipes',
+      recipe.id,
+      { preferences }
+    );
+    publishFamilyChange(req.session.familyId, 'savedRecipes');
+    res.json({
+      success: true,
+      record,
+      version: getFamilyVersion(req.session.familyId)
     });
   });
 
