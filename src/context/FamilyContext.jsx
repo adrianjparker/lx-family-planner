@@ -1929,6 +1929,17 @@ export function FamilyProvider({ children }) {
       return updated;
     }), [patchResource, showToast, withActionError]);
 
+  const setMealPreference = useCallback((recipeId, memberId, preference) =>
+    withActionError(async () => {
+      const data = await apiRequest(`/api/recipes/${recipeId}/preference`, {
+        method: 'POST',
+        body: JSON.stringify({ memberId, preference })
+      });
+      updateResourceState('savedRecipes', data.record);
+      versionRef.current = Number(data.version || versionRef.current);
+      return data.record;
+    }), [updateResourceState, withActionError]);
+
   const deleteRecipe = useCallback(recipeId =>
     withActionError(async () => {
       await removeResource('savedRecipes', recipeId);
@@ -2188,7 +2199,8 @@ export function FamilyProvider({ children }) {
     mealType,
     recipe,
     ingredients = [],
-    weekStart = weekStartFor()
+    weekStart = weekStartFor(),
+    recipeId = ''
   ) =>
     withActionError(async () => {
       const currentWeekStart = weekStartFor();
@@ -2202,6 +2214,7 @@ export function FamilyProvider({ children }) {
       const meal = existing
         ? await patchResource('meals', existing.id, {
             recipe,
+            recipeId,
             ingredients,
             weekStart
           })
@@ -2210,6 +2223,7 @@ export function FamilyProvider({ children }) {
             day,
             meal: mealType,
             recipe,
+            recipeId,
             ingredients,
             weekStart,
             household: activeHouseholdState
@@ -3632,6 +3646,7 @@ export function FamilyProvider({ children }) {
     addRecipe,
     updateRecipe,
     deleteRecipe,
+    setMealPreference,
     events: calendarEvents,
     calendarSubscriptions,
     addCalendarSubscription,

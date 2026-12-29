@@ -13,6 +13,16 @@ import {
   ChevronRight
 } from 'lucide-react';
 import RecipeBook from './RecipeBook';
+import MealAttendance from './MealAttendance';
+import MealFavourites from './MealFavourites';
+import { MealOpinionSummary } from './MealOpinions';
+import { isYoungProfile } from '../../constants/roles';
+import { mealConflicts, mealDateFor } from '../../../shared/mealAttendance.js';
+import {
+  memberCanEat,
+  recipeForMeal,
+  sortRecipesForMeal
+} from '../../../shared/mealPreferences.js';
 import { recipeShareTargetFromUrl } from '../../../shared/recipeShareTarget.js';
 import { formatDate, getWeekdayNames } from '../../utils/formatting';
 import {
@@ -30,6 +40,11 @@ const MEAL_TYPE_LABEL_KEYS = {
 };
 
 export default function MealPlanner() {
+  const { activeMember } = useFamily();
+  return isYoungProfile(activeMember) ? <MealFavourites /> : <MealPlannerWorkspace />;
+}
+
+function MealPlannerWorkspace() {
   const { t } = useTranslation('meals');
   const {
     meals,
@@ -37,6 +52,8 @@ export default function MealPlanner() {
     deleteMeal,
     addMealIngredientsToShopping,
     savedRecipes,
+    events,
+    members,
     activeHousehold
   } = useFamily();
   const [subTab, setSubTab] = useState(() =>
@@ -48,6 +65,7 @@ export default function MealPlanner() {
   // Quick Pick Modal
   const [selectedMealSlot, setSelectedMealSlot] = useState(null); // { day, meal }
   const [selectedRecipeId, setSelectedRecipeId] = useState('');
+  const [mealSearch, setMealSearch] = useState('');
   const [customRecipeTitle, setCustomRecipeTitle] = useState('');
   const [customIngredientsText, setCustomIngredientsText] = useState('');
   const [saving, setSaving] = useState(false);
@@ -65,36 +83,60 @@ export default function MealPlanner() {
   const mealLabelFor = mealType =>
     MEAL_TYPE_LABEL_KEYS[mealType] ? t(MEAL_TYPE_LABEL_KEYS[mealType]) : mealType;
 
+  const eaters = members.filter(memberCanEat);
+  const conflictsFor = (dayIndex, mealType) => mealConflicts({
+    events: events.filter(
+      event => (event.household || 'familie') === activeHousehold
+    ),
+    members: eaters,
+    date: mealDateFor(visibleWeekStart, dayIndex),
+    mealType
+  });
+  const slotConflicts = selectedMealSlot
+    ? conflictsFor(DAYS.indexOf(selectedMealSlot.day), selectedMealSlot.meal)
+    : { away: [], family: [] };
+  const slotAwayIds = slotConflicts.away.map(entry => entry.member.id);
+  const mealChoices = selectedMealSlot
+    ? sortRecipesForMeal(savedRecipes, eaters, slotAwayIds).filter(recipe =>
+        String(recipe.title || '').toLocaleLowerCase()
+          .includes(mealSearch.trim().toLocaleLowerCase())
+      )
+    : [];
+
+  const chooseRecipe = recipe => {
+    setSelectedRecipeId(recipe.id);
+    setCustomRecipeTitle(recipe.title || '');
+    setCustomIngredientsText((recipe.ingredients || []).join('\n'));
+  };
+
   const handleStartEditSlot = (day, mealType, existingMeal) => {
+    setMealSearch('');
     setSelectedMealSlot({ day, meal: mealType, id: existingMeal?.id || '' });
     setCustomRecipeTitle(existingMeal?.recipe || '');
-    setCustomIngredientsText((existingMeal?.ingredients || []).join(', '));
-    setSelectedRecipeId('');
+    setCustomIngredientsText((existingMeal?.ingredients || []).join('\n'));
+    setSelectedRecipeId(recipeForMeal(existingMeal, savedRecipes)?.id || '');
   };
 
   const handleSaveMealSlot = async (e) => {
     e.preventDefault();
     if (!selectedMealSlot) return;
 
-    let finalTitle = customRecipeTitle;
-    let finalIngredients = customIngredientsText.split(',').map(s => s.trim()).filter(Boolean);
-
-    // If recipe selected from dropdown
-    if (selectedRecipeId) {
-      const found = savedRecipes.find(r => r.id === selectedRecipeId);
-      if (found) {
-        finalTitle = found.title;
-        finalIngredients = found.ingredients || [];
-      }
-    }
+    // One ingredient per line, so amounts such as "1,5 kg" stay intact. A
+    // single line may still use commas.
+    const separator = customIngredientsText.includes('\n') || selectedRecipeId ? '\n' : ',';
+    const finalIngredients = customIngredientsText
+      .split(separator)
+      .map(entry => entry.trim())
+      .filter(Boolean);
 
     setSaving(true);
     const saved = await updateMeal(
       selectedMealSlot.day,
       selectedMealSlot.meal,
-      finalTitle.trim(),
+      customRecipeTitle.trim(),
       finalIngredients,
-      visibleWeekStart
+      visibleWeekStart,
+      selectedRecipeId
     );
     setSaving(false);
     if (saved) setSelectedMealSlot(null);
@@ -110,6 +152,53 @@ export default function MealPlanner() {
     const deleted = await deleteMeal(selectedMealSlot.id);
     setSaving(false);
     if (deleted) setSelectedMealSlot(null);
+  };
+
+  const renderSlot = (dayName, dayIndex, mealType, meal, icon) => {
+    const mealLabel = mealLabelFor(mealType);
+    const conflicts = conflictsFor(dayIndex, mealType);
+    const recipe = recipeForMeal(meal, savedRecipes);
+    return (
+      <div className={`meal-slot ${conflicts.away.length ? 'has-conflict' : ''}`}>
+        <div className="meal-slot-heading">
+          <span>{icon} {mealLabel}</span>
+          <button
+            className="icon-circle-btn"
+            style={{ width: 26, height: 26 }}
+            onClick={() => handleStartEditSlot(dayName, mealType, meal)}
+            aria-label={t('planner.slots.editAria', {
+              day: weekdayLabels[dayIndex] || dayName,
+              meal: mealLabel
+            })}
+          >
+            <Edit3 size={13} />
+          </button>
+        </div>
+        {meal?.recipe ? (
+          <div>
+            <div className="meal-slot-title">{meal.recipe}</div>
+            {recipe ? (
+              <MealOpinionSummary
+                recipe={recipe}
+                members={eaters}
+                awayIds={conflicts.away.map(entry => entry.member.id)}
+              />
+            ) : null}
+            {meal.ingredients?.length > 0 && (
+              <button
+                className="btn-secondary meal-slot-shopping"
+                onClick={() => handleAddAllToShopping(meal.ingredients)}
+              >
+                <ShoppingBag size={12} /> {t('planner.slots.addIngredients', { count: meal.ingredients.length })}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="meal-slot-empty">{t('planner.slots.empty')}</div>
+        )}
+        <MealAttendance conflicts={conflicts} />
+      </div>
+    );
   };
 
   return (
@@ -192,76 +281,16 @@ export default function MealPlanner() {
               return (
                 <div key={dayName} className="card" style={{ padding: 18 }}>
                   <div style={{ fontSize: '1.1rem', fontWeight: 800, borderBottom: '2px solid var(--border-color)', paddingBottom: 8, marginBottom: 14, color: 'var(--primary)' }}>
-                    📅 {dayLabel}
+                    📅 {dayLabel}{' '}
+                    <small>
+                      {formatDate(`${mealDateFor(visibleWeekStart, dayIndex)}T12:00:00`, {
+                        day: 'numeric', month: 'short'
+                      })}
+                    </small>
                   </div>
 
-                  {/* Mittagessen */}
-                  <div style={{ background: 'var(--bg-subtle)', padding: 12, borderRadius: 'var(--radius-md)', marginBottom: 10 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                      <span style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                        ☀️ {t('planner.mealTypes.lunch')}
-                      </span>
-                      <button
-                        className="icon-circle-btn"
-                        style={{ width: 26, height: 26 }}
-                        onClick={() => handleStartEditSlot(dayName, 'Mittagessen', mittag)}
-                        aria-label={t('planner.slots.editAria', { day: dayLabel, meal: t('planner.mealTypes.lunch') })}
-                      >
-                        <Edit3 size={13} />
-                      </button>
-                    </div>
-
-                    {mittag?.recipe ? (
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>{mittag.recipe}</div>
-                        {mittag.ingredients && mittag.ingredients.length > 0 && (
-                          <button
-                            className="btn-secondary"
-                            style={{ padding: '3px 8px', fontSize: '0.75rem', marginTop: 6, width: '100%', justifyContent: 'center' }}
-                            onClick={() => handleAddAllToShopping(mittag.ingredients)}
-                          >
-                            <ShoppingBag size={12} /> {t('planner.slots.addIngredients', { count: mittag.ingredients.length })}
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', italic: 'true' }}>{t('planner.slots.empty')}</div>
-                    )}
-                  </div>
-
-                  {/* Abendessen */}
-                  <div style={{ background: 'var(--bg-subtle)', padding: 12, borderRadius: 'var(--radius-md)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                      <span style={{ fontSize: '0.8rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-muted)' }}>
-                        🌙 {t('planner.mealTypes.dinner')}
-                      </span>
-                      <button
-                        className="icon-circle-btn"
-                        style={{ width: 26, height: 26 }}
-                        onClick={() => handleStartEditSlot(dayName, 'Abendessen', abend)}
-                        aria-label={t('planner.slots.editAria', { day: dayLabel, meal: t('planner.mealTypes.dinner') })}
-                      >
-                        <Edit3 size={13} />
-                      </button>
-                    </div>
-
-                    {abend?.recipe ? (
-                      <div>
-                        <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-main)' }}>{abend.recipe}</div>
-                        {abend.ingredients && abend.ingredients.length > 0 && (
-                          <button
-                            className="btn-secondary"
-                            style={{ padding: '3px 8px', fontSize: '0.75rem', marginTop: 6, width: '100%', justifyContent: 'center' }}
-                            onClick={() => handleAddAllToShopping(abend.ingredients)}
-                          >
-                            <ShoppingBag size={12} /> {t('planner.slots.addIngredients', { count: abend.ingredients.length })}
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', italic: 'true' }}>{t('planner.slots.empty')}</div>
-                    )}
-                  </div>
+                  {renderSlot(dayName, dayIndex, 'Mittagessen', mittag, '☀️')}
+                  {renderSlot(dayName, dayIndex, 'Abendessen', abend, '🌙')}
                 </div>
               );
             })}
@@ -286,19 +315,42 @@ export default function MealPlanner() {
             </div>
 
             <form onSubmit={handleSaveMealSlot}>
+              <MealAttendance conflicts={slotConflicts} />
               {savedRecipes.length > 0 && (
                 <div className="form-group">
-                  <label className="form-label">{t('planner.modal.chooseFromBook')}</label>
-                  <select
-                    className="form-select"
-                    value={selectedRecipeId}
-                    onChange={e => setSelectedRecipeId(e.target.value)}
-                  >
-                    <option value="">{t('planner.modal.recipePlaceholderOption')}</option>
-                    {savedRecipes.map(r => (
-                      <option key={r.id} value={r.id}>{r.title}</option>
+                  <label className="form-label" htmlFor="meal-search">
+                    {t('planner.modal.chooseFromBook')}
+                  </label>
+                  <input
+                    id="meal-search"
+                    type="search"
+                    className="form-input"
+                    placeholder={t('planner.modal.search')}
+                    value={mealSearch}
+                    onChange={event => setMealSearch(event.target.value)}
+                  />
+                  <div className="meal-choice-list" role="radiogroup" aria-label={t('planner.modal.chooseFromBook')}>
+                    {mealChoices.map(recipe => (
+                      <button
+                        key={recipe.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={selectedRecipeId === recipe.id}
+                        className={selectedRecipeId === recipe.id ? 'is-selected' : ''}
+                        onClick={() => chooseRecipe(recipe)}
+                      >
+                        <strong>{recipe.title}</strong>
+                        <MealOpinionSummary
+                          recipe={recipe}
+                          members={eaters}
+                          awayIds={slotAwayIds}
+                        />
+                      </button>
                     ))}
-                  </select>
+                    {!mealChoices.length ? (
+                      <p>{t('planner.modal.noMatches')}</p>
+                    ) : null}
+                  </div>
                 </div>
               )}
 
@@ -309,8 +361,11 @@ export default function MealPlanner() {
                   className="form-input"
                   placeholder={t('planner.modal.customPlaceholder')}
                   value={customRecipeTitle}
-                  onChange={e => setCustomRecipeTitle(e.target.value)}
-                  required={!selectedRecipeId}
+                  onChange={e => {
+                    setCustomRecipeTitle(e.target.value);
+                    setSelectedRecipeId('');
+                  }}
+                  required
                 />
               </div>
 
@@ -318,8 +373,8 @@ export default function MealPlanner() {
                 <label className="form-label">{t('planner.modal.ingredientsLabel')}</label>
                 <textarea
                   className="form-textarea"
-                  rows="3"
-                  placeholder={t('planner.modal.ingredientsPlaceholder')}
+                  rows="4"
+                  placeholder={t('planner.modal.ingredientsPlaceholder').replaceAll(', ', '\n')}
                   value={customIngredientsText}
                   onChange={e => setCustomIngredientsText(e.target.value)}
                 />

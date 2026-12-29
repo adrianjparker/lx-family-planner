@@ -7,6 +7,7 @@ import {
   extractRecipeDocument,
   extractSharedRecipeDraft,
   importRecipePreviewImage,
+  localizeRecipeImportMessage,
   importRecipeFromUrl
 } from './recipeImporter.js';
 
@@ -285,4 +286,49 @@ test('missing RTK images can be stored permanently from public page metadata', a
     }
     await new Promise(resolve => server.close(resolve));
   }
+});
+
+test('Instagram captions in English become reviewable meal drafts', async () => {
+  const result = await importRecipeFromUrl(
+    'https://www.instagram.com/reel/ABC123/?igsh=tracking',
+    {
+      text: `Creamy Tuscan Chicken 🍗
+Ready in 30 mins, 4 servings
+You'll need:
+- 4 chicken breasts
+- 200ml double cream
+- 100g spinach
+Method:
+1. Fry the chicken until golden.
+2. Add the cream and spinach.
+https://www.instagram.com/someone`
+    }
+  );
+  assert.equal(result.platform, 'instagram');
+  assert.equal(result.reviewRequired, true);
+  assert.equal(result.recipe.title, 'Creamy Tuscan Chicken 🍗');
+  assert.deepEqual(result.recipe.ingredients, [
+    '4 chicken breasts', '200ml double cream', '100g spinach'
+  ]);
+  assert.deepEqual(result.recipe.instructions, [
+    'Fry the chicken until golden.', 'Add the cream and spinach.'
+  ]);
+  assert.equal(result.recipe.source, 'instagram-post');
+  assert.equal(
+    localizeRecipeImportMessage(result.warnings[0], key => key),
+    'recipeImport.instagramReview'
+  );
+});
+
+test('public Instagram pages drop the account and like count from the caption', () => {
+  const result = extractFacebookRecipePage(`
+    <html><head>
+      <meta property="og:title" content="Cook on Instagram: &quot;Quick Pasta&quot;">
+      <meta property="og:description" content="1,204 likes, 31 comments - cook on December 1, 2026: &quot;Quick Pasta&#10;Ingredients:&#10;200g pasta&#10;1 onion&#10;Directions:&#10;1. Boil the pasta.&#10;2. Fry the onion.&quot;. ">
+    </head></html>
+  `, 'https://www.instagram.com/p/ABC123/');
+  assert.equal(result.draft.recipe.title, 'Quick Pasta');
+  assert.deepEqual(result.draft.recipe.ingredients, ['200g pasta', '1 onion']);
+  assert.deepEqual(result.draft.recipe.instructions, ['Boil the pasta.', 'Fry the onion.']);
+  assert.equal(result.sourceUrl, '');
 });

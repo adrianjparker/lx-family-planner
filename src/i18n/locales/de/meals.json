@@ -1,4 +1,23 @@
 {
+  "opinions": {
+    "none": "Noch keine Stimmen",
+    "likes": "Mag es",
+    "dislikes": "Mag es nicht",
+    "own": "Magst du das?",
+    "everyone": "Für andere eintragen",
+    "likeAria": "{{name}} mag {{meal}}",
+    "dislikeAria": "{{name}} mag {{meal}} nicht"
+  },
+  "favourites": {
+    "title": "Was isst du gern?",
+    "description": "Gib jedem Gericht einen Daumen hoch oder runter. Das hilft bei der Wochenplanung.",
+    "empty": "Es sind noch keine Gerichte in der Liste."
+  },
+  "attendance": {
+    "away": "{{name}} ist vielleicht nicht da:",
+    "family": "Ganze Familie:",
+    "allDay": "ganztägig"
+  },
   "planner": {
     "tabs": {
       "weeklyPlan": "Wochen-Speiseplan ({{household}})",
@@ -27,16 +46,23 @@
     "modal": {
       "title": "Gericht eintragen: {{day}} ({{meal}})",
       "chooseFromBook": "Aus deinem Rezeptbuch wählen",
-      "recipePlaceholderOption": "-- Rezept aus Rezeptbuch auswählen --",
+      "search": "Gerichte suchen …",
+      "noMatches": "Keine passenden Gerichte.",
       "customLabel": "Oder Gericht selbst eingeben",
       "customPlaceholder": "z. B. Pfannkuchen mit Apfelmus...",
-      "ingredientsLabel": "Zutaten (kommagetrennt für Einkaufsliste)",
+      "ingredientsLabel": "Zutaten für die Einkaufsliste (eine pro Zeile)",
       "ingredientsPlaceholder": "z. B. 500g Mehl, 4 Eier, 1L Milch...",
       "saving": "Speichert …",
       "removeEntry": "Eintrag entfernen"
     }
   },
   "recipeBook": {
+    "quickAdd": {
+      "label": "Gericht zur Liste hinzufügen",
+      "placeholder": "z. B. Fischauflauf",
+      "submit": "Hinzufügen",
+      "hint": "Der Name genügt. Zutaten und Zubereitung könnt ihr später ergänzen oder ein Rezept importieren."
+    },
     "image": {
       "noImageAria": "{{title}} ohne Bild",
       "unavailable": "Rezeptbild nicht verfügbar"
@@ -108,16 +134,16 @@
       "importRunningAria": "Import läuft",
       "kicker": "Rezept-Finder",
       "title": "Rezept aus dem Web importieren",
-      "description": "Füge den Link zu einem Rezept, Pinterest-Pin oder öffentlichen Facebook-Reel ein. Social-Media-Inhalte werden vor dem Speichern immer zur Prüfung geöffnet.",
+      "description": "Füge einen Rezeptlink, Pinterest-Pin, Instagram-Beitrag oder ein öffentliches Facebook-Reel ein. Inhalte aus Social Media werden vor dem Speichern immer zur Prüfung geöffnet.",
       "platformsAria": "Beispiele unterstützter Portale",
       "morePlatforms": "weitere Rezeptseiten",
       "howto": "<strong>Ohne Kopieren auf Android:</strong> Installiere LX einmal als App. Danach kannst du bei Chefkoch, Pinterest oder Facebook über <b>Teilen → LX Familie</b> importieren.",
       "urlLabel": "Öffentlicher Rezept-Link",
       "urlPlaceholder": "https://www.pinterest.de/pin/... oder Rezeptseite",
-      "socialTextTitle": "Facebook-Beschreibung ergänzen",
-      "socialTextSummary": "Hilft, wenn Facebook nur den Link freigibt",
+      "socialTextTitle": "Beschreibung aus Instagram oder Facebook einfügen",
+      "socialTextSummary": "Oft nötig, weil Instagram den Text selten mit dem Link mitliefert",
       "socialTextLabel": "Beschreibung oder Rezepttext aus dem Reel",
-      "socialTextPlaceholder": "Titel, Zutaten und Zubereitung aus der Reel-Beschreibung einfügen …",
+      "socialTextPlaceholder": "Titel, Zutaten und Zubereitung aus der Beschreibung einfügen …",
       "socialTextHint": "Der Text bleibt auf deinem LX-Server und wird als bearbeitbarer Entwurf geöffnet.",
       "submitLoading": "Rezept wird gelesen …",
       "submit": "Rezept jetzt importieren",
@@ -126,6 +152,7 @@
     "review": {
       "kicker": "Importierter Entwurf",
       "facebookKicker": "Aus Facebook Reels gelesen",
+      "instagramKicker": "Aus Instagram gelesen",
       "sharedKicker": "Aus My Recipe Box geteilt",
       "title": "Einmal drüberschauen, dann speichern",
       "description": "Reel-Beschreibungen können Mengen, Reihenfolge oder einzelne Schritte auslassen. Ergänze fehlende Angaben direkt unten.",

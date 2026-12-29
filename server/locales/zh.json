@@ -113,6 +113,21 @@
     "reminderTitle": "🗑️ 提醒：{{title}}",
     "reminderBody": "{{lead}}收运，请及时放到外面。"
   },
+  "recipeImport": {
+    "linkIncomplete": "请输入完整的食谱链接。",
+    "httpsRequired": "食谱链接必须以 https:// 开头。",
+    "notFound": "找不到该食谱页面。",
+    "noAnswer": "食谱页面暂时没有响应。",
+    "blocked": "该食谱页面阻止自动导入。",
+    "noRecipe": "此页面上未找到可读取的食谱。您仍可手动添加菜品。",
+    "facebookReview": "取自 Facebook 帖子。保存前请检查食材和做法。",
+    "facebookNoCaption": "Facebook 只提供了链接或要求登录。请将说明文字复制到链接下方的文本框后重试。",
+    "instagramReview": "取自 Instagram 帖子。保存前请检查食材和做法。",
+    "instagramNoCaption": "未登录时 Instagram 不提供此帖子的文字。请复制说明文字，粘贴到链接下方的文本框后重新导入。",
+    "instagramNoRecipe": "此 Instagram 帖子中未找到食材。请将完整说明粘贴到链接下方，或手动添加菜品。",
+    "noIngredients": "说明中未找到明确的食材清单。",
+    "noMethod": "做法似乎只在视频中，需要补充。"
+  },
   "errors": {
     "calendarImportInvalid": "日历文件无效或包含不支持的数据。",
     "calendarImportedScheduleLocked": "无法在此修改导入的 ICS 系列时间规则。",

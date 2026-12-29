@@ -113,6 +113,21 @@
     "reminderTitle": "🗑️ Recordatorio: {{title}}",
     "reminderBody": "Recogida {{lead}}. Sácalo a tiempo, por favor."
   },
+  "recipeImport": {
+    "linkIncomplete": "Introduce un enlace de receta completo.",
+    "httpsRequired": "Los enlaces de recetas deben empezar por https://.",
+    "notFound": "No se ha encontrado la página de la receta.",
+    "noAnswer": "La página de la receta no responde en este momento.",
+    "blocked": "La página de la receta bloquea la importación automática.",
+    "noRecipe": "No se ha encontrado una receta legible en esta página. Puedes añadir el plato a mano.",
+    "facebookReview": "Tomado de una publicación de Facebook. Revisa los ingredientes y la preparación antes de guardar.",
+    "facebookNoCaption": "Facebook solo ha facilitado el enlace o pide iniciar sesión. Copia el texto en el campo bajo el enlace e inténtalo de nuevo.",
+    "instagramReview": "Tomado de una publicación de Instagram. Revisa los ingredientes y la preparación antes de guardar.",
+    "instagramNoCaption": "Instagram no comparte el texto de esta publicación sin iniciar sesión. Copia el texto, pégalo en el campo bajo el enlace e importa de nuevo.",
+    "instagramNoRecipe": "No se han encontrado ingredientes en esta publicación de Instagram. Pega el texto completo bajo el enlace o añade el plato a mano.",
+    "noIngredients": "No se ha encontrado una lista clara de ingredientes en el texto.",
+    "noMethod": "La preparación parece estar solo en el vídeo y hay que añadirla."
+  },
   "errors": {
     "calendarImportInvalid": "El archivo de calendario no es válido o contiene datos no compatibles.",
     "calendarImportedScheduleLocked": "El horario de una serie ICS importada no se puede cambiar aquí.",

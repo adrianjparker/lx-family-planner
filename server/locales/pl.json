@@ -113,6 +113,21 @@
     "reminderTitle": "🗑️ Przypomnienie: {{title}}",
     "reminderBody": "Odbiór {{lead}}. Wystaw na czas."
   },
+  "recipeImport": {
+    "linkIncomplete": "Wpisz pełny link do przepisu.",
+    "httpsRequired": "Linki do przepisów muszą zaczynać się od https://.",
+    "notFound": "Nie znaleziono strony z przepisem.",
+    "noAnswer": "Strona z przepisem obecnie nie odpowiada.",
+    "blocked": "Strona z przepisem blokuje automatyczny import.",
+    "noRecipe": "Na tej stronie nie znaleziono czytelnego przepisu. Możesz dodać danie ręcznie.",
+    "facebookReview": "Przejęto z posta na Facebooku. Przed zapisaniem sprawdź składniki i przygotowanie.",
+    "facebookNoCaption": "Facebook przekazał tylko link lub wymaga logowania. Skopiuj opis do pola pod linkiem i spróbuj ponownie.",
+    "instagramReview": "Przejęto z posta na Instagramie. Przed zapisaniem sprawdź składniki i przygotowanie.",
+    "instagramNoCaption": "Instagram nie udostępnia tekstu tego posta bez logowania. Skopiuj opis, wklej go w pole pod linkiem i zaimportuj ponownie.",
+    "instagramNoRecipe": "Nie znaleziono składników w tym poście na Instagramie. Wklej pełny opis pod linkiem lub dodaj danie ręcznie.",
+    "noIngredients": "W opisie nie znaleziono wyraźnej listy składników.",
+    "noMethod": "Przygotowanie jest prawdopodobnie tylko w filmie i trzeba je uzupełnić."
+  },
   "errors": {
     "calendarImportInvalid": "Plik kalendarza jest nieprawidłowy lub zawiera nieobsługiwane dane.",
     "calendarImportedScheduleLocked": "Harmonogramu zaimportowanej serii ICS nie można tutaj zmienić.",

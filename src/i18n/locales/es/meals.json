@@ -1,4 +1,23 @@
 {
+  "opinions": {
+    "none": "Aún sin votos",
+    "likes": "Le gusta",
+    "dislikes": "No le gusta",
+    "own": "¿Te gusta?",
+    "everyone": "Indicar por los demás",
+    "likeAria": "A {{name}} le gusta {{meal}}",
+    "dislikeAria": "A {{name}} no le gusta {{meal}}"
+  },
+  "favourites": {
+    "title": "¿Qué te gusta comer?",
+    "description": "Pon un pulgar arriba o abajo a cada plato. Ayuda a planificar la semana.",
+    "empty": "Todavía no hay platos en la lista."
+  },
+  "attendance": {
+    "away": "Puede que {{name}} no esté:",
+    "family": "Toda la familia:",
+    "allDay": "todo el día"
+  },
   "planner": {
     "tabs": {
       "weeklyPlan": "Plan semanal de comidas ({{household}})",
@@ -27,16 +46,23 @@
     "modal": {
       "title": "Añadir un plato: {{day}} ({{meal}})",
       "chooseFromBook": "Elegir de tu recetario",
-      "recipePlaceholderOption": "-- Selecciona una receta del recetario --",
+      "search": "Buscar platos …",
+      "noMatches": "No hay platos que coincidan.",
       "customLabel": "O introduce tú un plato",
       "customPlaceholder": "p. ej. tortitas con compota de manzana…",
-      "ingredientsLabel": "Ingredientes (separados por comas para la lista de la compra)",
+      "ingredientsLabel": "Ingredientes para la lista de la compra (uno por línea)",
       "ingredientsPlaceholder": "p. ej. 500 g de harina, 4 huevos, 1 L de leche…",
       "saving": "Guardando …",
       "removeEntry": "Eliminar entrada"
     }
   },
   "recipeBook": {
+    "quickAdd": {
+      "label": "Añadir un plato a la lista",
+      "placeholder": "p. ej. pastel de pescado",
+      "submit": "Añadir",
+      "hint": "Basta con el nombre. Puedes añadir los ingredientes y la preparación después, o importar una receta."
+    },
     "image": {
       "noImageAria": "{{title}} sin imagen",
       "unavailable": "La imagen de la receta no está disponible"
@@ -108,16 +134,16 @@
       "importRunningAria": "Importación en curso",
       "kicker": "Buscador de recetas",
       "title": "Importar una receta de la web",
-      "description": "Pega un enlace de receta, un pin de Pinterest o un Reel público de Facebook. El contenido de redes sociales siempre se abre para revisión antes de guardar.",
+      "description": "Pega un enlace de receta, un pin de Pinterest, una publicación de Instagram o un Reel público de Facebook. El contenido de redes sociales siempre se revisa antes de guardar.",
       "platformsAria": "Ejemplos de sitios compatibles",
       "morePlatforms": "más sitios de recetas",
       "howto": "<strong>Sin copiar en Android:</strong> instala LX como app una vez. Después importa desde sitios de recetas, Pinterest o Facebook con <b>Compartir → LX Familie</b>.",
       "urlLabel": "Enlace público de la receta",
       "urlPlaceholder": "https://www.pinterest.de/pin/... o la página de la receta",
-      "socialTextTitle": "Añade el texto del Reel de Facebook",
-      "socialTextSummary": "Útil cuando Facebook solo comparte el enlace",
+      "socialTextTitle": "Pegar el texto de Instagram o Facebook",
+      "socialTextSummary": "Suele hacer falta: Instagram casi nunca comparte el texto con el enlace",
       "socialTextLabel": "Texto o receta del Reel",
-      "socialTextPlaceholder": "Pega el título, los ingredientes y los pasos del texto del Reel …",
+      "socialTextPlaceholder": "Pega el título, los ingredientes y la preparación del texto …",
       "socialTextHint": "El texto se queda en tu servidor LX y se abre como un borrador editable.",
       "submitLoading": "Leyendo receta …",
       "submit": "Importar receta ahora",
@@ -126,6 +152,7 @@
     "review": {
       "kicker": "Borrador importado",
       "facebookKicker": "Leído de Reels de Facebook",
+      "instagramKicker": "Leído de Instagram",
       "sharedKicker": "Compartido desde My Recipe Box",
       "title": "Revisa una vez y luego guarda",
       "description": "Los textos de los Reels pueden omitir cantidades, orden o pasos concretos. Añade lo que falte más abajo.",

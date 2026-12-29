@@ -1,4 +1,23 @@
 {
+  "opinions": {
+    "none": "Ancora nessun voto",
+    "likes": "Piace",
+    "dislikes": "Non piace",
+    "own": "Ti piace?",
+    "everyone": "Imposta per gli altri",
+    "likeAria": "A {{name}} piace {{meal}}",
+    "dislikeAria": "A {{name}} non piace {{meal}}"
+  },
+  "favourites": {
+    "title": "Cosa ti piace mangiare?",
+    "description": "Dai a ogni piatto un pollice su o giù. Aiuta a pianificare la settimana.",
+    "empty": "Non ci sono ancora piatti nella lista."
+  },
+  "attendance": {
+    "away": "{{name}} potrebbe non esserci:",
+    "family": "Tutta la famiglia:",
+    "allDay": "tutto il giorno"
+  },
   "planner": {
     "tabs": {
       "weeklyPlan": "Piano pasti settimanale ({{household}})",
@@ -27,16 +46,23 @@
     "modal": {
       "title": "Aggiungi un piatto: {{day}} ({{meal}})",
       "chooseFromBook": "Scegli dal tuo ricettario",
-      "recipePlaceholderOption": "-- Seleziona una ricetta dal ricettario --",
+      "search": "Cerca piatti …",
+      "noMatches": "Nessun piatto corrispondente.",
       "customLabel": "Oppure inserisci tu un piatto",
       "customPlaceholder": "es. frittelle con salsa di mele…",
-      "ingredientsLabel": "Ingredienti (separati da virgola per la lista della spesa)",
+      "ingredientsLabel": "Ingredienti per la lista della spesa (uno per riga)",
       "ingredientsPlaceholder": "es. 500g farina, 4 uova, 1L latte…",
       "saving": "Salvataggio …",
       "removeEntry": "Rimuovi voce"
     }
   },
   "recipeBook": {
+    "quickAdd": {
+      "label": "Aggiungi un piatto alla lista",
+      "placeholder": "es. sformato di pesce",
+      "submit": "Aggiungi",
+      "hint": "Basta il nome. Puoi aggiungere ingredienti e preparazione più tardi, o importare una ricetta."
+    },
     "image": {
       "noImageAria": "{{title}} senza immagine",
       "unavailable": "Immagine della ricetta non disponibile"
@@ -108,16 +134,16 @@
       "importRunningAria": "Importazione in corso",
       "kicker": "Ricerca ricette",
       "title": "Importa una ricetta dal web",
-      "description": "Incolla un link di ricetta, un pin di Pinterest o un Reel pubblico di Facebook. I contenuti dei social vengono sempre aperti per la revisione prima del salvataggio.",
+      "description": "Incolla un link a una ricetta, un pin di Pinterest, un post di Instagram o un Reel pubblico di Facebook. I contenuti social vengono sempre controllati prima di salvare.",
       "platformsAria": "Esempi di siti supportati",
       "morePlatforms": "altri siti di ricette",
       "howto": "<strong>Nessuna copia necessaria su Android:</strong> installa LX una volta come app. Poi importa dai siti di ricette, Pinterest o Facebook tramite <b>Condividi → LX Familie</b>.",
       "urlLabel": "Link pubblico della ricetta",
       "urlPlaceholder": "https://www.pinterest.de/pin/... o la pagina della ricetta",
-      "socialTextTitle": "Aggiungi la didascalia Facebook",
-      "socialTextSummary": "Utile quando Facebook condivide solo il link",
+      "socialTextTitle": "Incolla la didascalia di Instagram o Facebook",
+      "socialTextSummary": "Spesso serve: Instagram raramente condivide il testo con il link",
       "socialTextLabel": "Didascalia o testo della ricetta dal Reel",
-      "socialTextPlaceholder": "Incolla titolo, ingredienti e procedimento dalla didascalia del Reel …",
+      "socialTextPlaceholder": "Incolla titolo, ingredienti e preparazione dalla didascalia …",
       "socialTextHint": "Il testo resta sul tuo server LX e si apre come bozza modificabile.",
       "submitLoading": "Lettura della ricetta …",
       "submit": "Importa ricetta ora",
@@ -126,6 +152,7 @@
     "review": {
       "kicker": "Bozza importata",
       "facebookKicker": "Letto dai Reel di Facebook",
+      "instagramKicker": "Letto da Instagram",
       "sharedKicker": "Condiviso da My Recipe Box",
       "title": "Rivedi una volta, poi salva",
       "description": "Le didascalie dei Reel possono omettere quantità, ordine o singoli passaggi. Aggiungi qui ciò che manca.",

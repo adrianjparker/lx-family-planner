@@ -1,4 +1,23 @@
 {
+  "opinions": {
+    "none": "No votes yet",
+    "likes": "Likes it",
+    "dislikes": "Doesn't like it",
+    "own": "Do you like it?",
+    "everyone": "Set for others",
+    "likeAria": "{{name}} likes {{meal}}",
+    "dislikeAria": "{{name}} doesn't like {{meal}}"
+  },
+  "favourites": {
+    "title": "What do you like to eat?",
+    "description": "Give each meal a thumbs up or down. It helps with planning the week.",
+    "empty": "There are no meals in the list yet."
+  },
+  "attendance": {
+    "away": "{{name}} may be away:",
+    "family": "Whole family:",
+    "allDay": "all day"
+  },
   "planner": {
     "tabs": {
       "weeklyPlan": "Weekly meal plan ({{household}})",
@@ -27,16 +46,23 @@
     "modal": {
       "title": "Add a dish: {{day}} ({{meal}})",
       "chooseFromBook": "Choose from your recipe book",
-      "recipePlaceholderOption": "-- Select a recipe from the recipe book --",
+      "search": "Search your meals …",
+      "noMatches": "No matching meals.",
       "customLabel": "Or enter a dish yourself",
       "customPlaceholder": "e.g. pancakes with apple sauce...",
-      "ingredientsLabel": "Ingredients (comma-separated for the shopping list)",
+      "ingredientsLabel": "Ingredients for the shopping list (one per line)",
       "ingredientsPlaceholder": "e.g. 500g flour, 4 eggs, 1L milk...",
       "saving": "Saving …",
       "removeEntry": "Remove entry"
     }
   },
   "recipeBook": {
+    "quickAdd": {
+      "label": "Add a meal to the list",
+      "placeholder": "e.g. Fish pie",
+      "submit": "Add",
+      "hint": "Just the name is enough. You can add ingredients and the method later, or import a recipe."
+    },
     "image": {
       "noImageAria": "{{title}} without image",
       "unavailable": "Recipe image not available"
@@ -108,16 +134,16 @@
       "importRunningAria": "Import in progress",
       "kicker": "Recipe Finder",
       "title": "Import a recipe from the web",
-      "description": "Paste a recipe link, Pinterest pin or public Facebook Reel. Social media content is always opened for review before saving.",
+      "description": "Paste a recipe link, Pinterest pin, Instagram post or public Facebook Reel. Social media content is always opened for review before saving.",
       "platformsAria": "Examples of supported sites",
       "morePlatforms": "more recipe sites",
       "howto": "<strong>No copying needed on Android:</strong> Install LX as an app once. Then import from recipe sites, Pinterest or Facebook via <b>Share → LX Familie</b>.",
       "urlLabel": "Public recipe link",
       "urlPlaceholder": "https://www.pinterest.de/pin/... or recipe page",
-      "socialTextTitle": "Add the Facebook caption",
-      "socialTextSummary": "Useful when Facebook only shares the link",
+      "socialTextTitle": "Paste the Instagram or Facebook caption",
+      "socialTextSummary": "Often needed, as Instagram rarely shares the text with just a link",
       "socialTextLabel": "Caption or recipe text from the Reel",
-      "socialTextPlaceholder": "Paste the title, ingredients and method from the Reel caption …",
+      "socialTextPlaceholder": "Paste the title, ingredients and method from the caption …",
       "socialTextHint": "The text stays on your LX server and opens as an editable draft.",
       "submitLoading": "Reading recipe …",
       "submit": "Import recipe now",
@@ -126,6 +152,7 @@
     "review": {
       "kicker": "Imported draft",
       "facebookKicker": "Read from Facebook Reels",
+      "instagramKicker": "Read from Instagram",
       "sharedKicker": "Shared from My Recipe Box",
       "title": "Review once, then save",
       "description": "Reel captions can omit quantities, ordering or individual steps. Add anything missing below.",

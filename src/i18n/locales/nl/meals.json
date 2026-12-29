@@ -1,4 +1,23 @@
 {
+  "opinions": {
+    "none": "Nog geen stemmen",
+    "likes": "Lekker",
+    "dislikes": "Niet lekker",
+    "own": "Vind je dit lekker?",
+    "everyone": "Voor anderen invullen",
+    "likeAria": "{{name}} vindt {{meal}} lekker",
+    "dislikeAria": "{{name}} vindt {{meal}} niet lekker"
+  },
+  "favourites": {
+    "title": "Wat eet jij graag?",
+    "description": "Geef elk gerecht een duim omhoog of omlaag. Dat helpt bij het plannen van de week.",
+    "empty": "Er staan nog geen gerechten in de lijst."
+  },
+  "attendance": {
+    "away": "{{name}} is er misschien niet:",
+    "family": "Hele gezin:",
+    "allDay": "hele dag"
+  },
   "planner": {
     "tabs": {
       "weeklyPlan": "Weekmenu ({{household}})",
@@ -27,16 +46,23 @@
     "modal": {
       "title": "Gerecht toevoegen: {{day}} ({{meal}})",
       "chooseFromBook": "Kies uit jouw receptenboek",
-      "recipePlaceholderOption": "-- Selecteer een recept uit het receptenboek --",
+      "search": "Gerechten zoeken …",
+      "noMatches": "Geen passende gerechten.",
       "customLabel": "Of voer zelf een gerecht in",
       "customPlaceholder": "bijv. pannenkoeken met appelsaus...",
-      "ingredientsLabel": "Ingrediënten (kommagescheiden voor de boodschappenlijst)",
+      "ingredientsLabel": "Ingrediënten voor de boodschappenlijst (één per regel)",
       "ingredientsPlaceholder": "bijv. 500g bloem, 4 eieren, 1L melk...",
       "saving": "Opslaan …",
       "removeEntry": "Item verwijderen"
     }
   },
   "recipeBook": {
+    "quickAdd": {
+      "label": "Gerecht aan de lijst toevoegen",
+      "placeholder": "bijv. visschotel",
+      "submit": "Toevoegen",
+      "hint": "Alleen de naam is genoeg. Ingrediënten en bereiding kun je later toevoegen, of importeer een recept."
+    },
     "image": {
       "noImageAria": "{{title}} zonder afbeelding",
       "unavailable": "Receptafbeelding niet beschikbaar"
@@ -108,16 +134,16 @@
       "importRunningAria": "Bezig met importeren",
       "kicker": "Receptvinder",
       "title": "Importeer een recept van het web",
-      "description": "Plak een receptkoppeling, Pinterest-pin of openbare Facebook-Reel. Socialmedia-inhoud wordt altijd eerst ter controle geopend vóór opslaan.",
+      "description": "Plak een receptlink, Pinterest-pin, Instagram-bericht of openbare Facebook Reel. Inhoud van sociale media wordt altijd eerst ter controle geopend.",
       "platformsAria": "Voorbeelden van ondersteunde sites",
       "morePlatforms": "meer receptsites",
       "howto": "<strong>Geen kopiëren nodig op Android:</strong> Installeer LX één keer als app. Importeer daarna vanaf receptsites, Pinterest of Facebook via <b>Delen → LX Familie</b>.",
       "urlLabel": "Openbare receptkoppeling",
       "urlPlaceholder": "https://www.pinterest.nl/pin/... of receptpagina",
-      "socialTextTitle": "Voeg het Facebook-bijschrift toe",
-      "socialTextSummary": "Handig als Facebook alleen de koppeling deelt",
+      "socialTextTitle": "Bijschrift van Instagram of Facebook plakken",
+      "socialTextSummary": "Vaak nodig, want Instagram deelt de tekst zelden mee met de link",
       "socialTextLabel": "Bijschrift of recepttekst uit de Reel",
-      "socialTextPlaceholder": "Plak de titel, ingrediënten en bereiding uit het Reel-bijschrift …",
+      "socialTextPlaceholder": "Plak titel, ingrediënten en bereiding uit het bijschrift …",
       "socialTextHint": "De tekst blijft op jouw LX-server en opent als bewerkbaar concept.",
       "submitLoading": "Recept uitlezen …",
       "submit": "Recept nu importeren",
@@ -126,6 +152,7 @@
     "review": {
       "kicker": "Geïmporteerd concept",
       "facebookKicker": "Uitgelezen uit Facebook-Reels",
+      "instagramKicker": "Gelezen van Instagram",
       "sharedKicker": "Gedeeld vanuit My Recipe Box",
       "title": "Eén keer controleren, dan opslaan",
       "description": "Reel-bijschriften kunnen hoeveelheden, volgorde of afzonderlijke stappen weglaten. Vul hieronder aan wat ontbreekt.",

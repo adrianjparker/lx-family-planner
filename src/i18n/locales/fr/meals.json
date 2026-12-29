@@ -1,4 +1,23 @@
 {
+  "opinions": {
+    "none": "Pas encore d'avis",
+    "likes": "Aime",
+    "dislikes": "N'aime pas",
+    "own": "Tu aimes ?",
+    "everyone": "Saisir pour les autres",
+    "likeAria": "{{name}} aime {{meal}}",
+    "dislikeAria": "{{name}} n'aime pas {{meal}}"
+  },
+  "favourites": {
+    "title": "Qu'aimes-tu manger ?",
+    "description": "Mets un pouce en haut ou en bas à chaque plat. Cela aide à planifier la semaine.",
+    "empty": "Il n'y a pas encore de plats dans la liste."
+  },
+  "attendance": {
+    "away": "{{name}} sera peut-être absent(e) :",
+    "family": "Toute la famille :",
+    "allDay": "toute la journée"
+  },
   "planner": {
     "tabs": {
       "weeklyPlan": "Plan de repas hebdomadaire ({{household}})",
@@ -27,16 +46,23 @@
     "modal": {
       "title": "Ajouter un plat : {{day}} ({{meal}})",
       "chooseFromBook": "Choisir dans votre livre de recettes",
-      "recipePlaceholderOption": "-- Sélectionner une recette du livre --",
+      "search": "Rechercher un plat …",
+      "noMatches": "Aucun plat correspondant.",
       "customLabel": "Ou saisissez un plat vous-même",
       "customPlaceholder": "ex. crêpes avec de la compote de pommes...",
-      "ingredientsLabel": "Ingrédients (séparés par des virgules pour la liste de courses)",
+      "ingredientsLabel": "Ingrédients pour la liste de courses (un par ligne)",
       "ingredientsPlaceholder": "ex. 500 g de farine, 4 œufs, 1 L de lait...",
       "saving": "Enregistrement…",
       "removeEntry": "Retirer l'entrée"
     }
   },
   "recipeBook": {
+    "quickAdd": {
+      "label": "Ajouter un plat à la liste",
+      "placeholder": "p. ex. gratin de poisson",
+      "submit": "Ajouter",
+      "hint": "Le nom suffit. Vous pourrez ajouter les ingrédients et la préparation plus tard, ou importer une recette."
+    },
     "image": {
       "noImageAria": "{{title}} sans image",
       "unavailable": "Image de la recette indisponible"
@@ -108,16 +134,16 @@
       "importRunningAria": "Import en cours",
       "kicker": "Découvreur de recettes",
       "title": "Importer une recette depuis le web",
-      "description": "Collez un lien de recette, un pin Pinterest ou une Reel Facebook publique. Le contenu des réseaux sociaux est toujours ouvert pour vérification avant l'enregistrement.",
+      "description": "Collez un lien de recette, une épingle Pinterest, une publication Instagram ou un Reel Facebook public. Les contenus des réseaux sociaux sont toujours à vérifier avant l'enregistrement.",
       "platformsAria": "Exemples de sites pris en charge",
       "morePlatforms": "d'autres sites de recettes",
       "howto": "<strong>Pas de copie nécessaire sur Android :</strong> installez LX une fois comme application. Importez ensuite depuis les sites de recettes, Pinterest ou Facebook via <b>Partage → LX Familie</b>.",
       "urlLabel": "Lien de recette public",
       "urlPlaceholder": "https://www.pinterest.de/pin/... ou page de recette",
-      "socialTextTitle": "Ajouter la légende Facebook",
-      "socialTextSummary": "Utile quand Facebook ne partage que le lien",
+      "socialTextTitle": "Coller la légende Instagram ou Facebook",
+      "socialTextSummary": "Souvent nécessaire : Instagram transmet rarement le texte avec le lien",
       "socialTextLabel": "Légende ou texte de recette de la Reel",
-      "socialTextPlaceholder": "Collez le titre, les ingrédients et la préparation de la légende de la Reel…",
+      "socialTextPlaceholder": "Collez le titre, les ingrédients et la préparation de la légende …",
       "socialTextHint": "Le texte reste sur votre serveur LX et s'ouvre comme brouillon modifiable.",
       "submitLoading": "Lecture de la recette…",
       "submit": "Importer la recette maintenant",
@@ -126,6 +152,7 @@
     "review": {
       "kicker": "Brouillon importé",
       "facebookKicker": "Lu depuis les Reels Facebook",
+      "instagramKicker": "Lu sur Instagram",
       "sharedKicker": "Partagé depuis My Recipe Box",
       "title": "Vérifier une fois, puis enregistrer",
       "description": "Les légendes de Reel peuvent omettre des quantités, l'ordre ou certaines étapes. Ajoutez ce qui manque ci-dessous.",

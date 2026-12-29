@@ -1,4 +1,23 @@
 {
+  "opinions": {
+    "none": "Brak głosów",
+    "likes": "Lubi",
+    "dislikes": "Nie lubi",
+    "own": "Lubisz to?",
+    "everyone": "Ustaw za innych",
+    "likeAria": "{{name}} lubi: {{meal}}",
+    "dislikeAria": "{{name}} nie lubi: {{meal}}"
+  },
+  "favourites": {
+    "title": "Co lubisz jeść?",
+    "description": "Daj każdemu daniu kciuk w górę lub w dół. To pomaga planować tydzień.",
+    "empty": "Na liście nie ma jeszcze dań."
+  },
+  "attendance": {
+    "away": "{{name}} – możliwa nieobecność:",
+    "family": "Cała rodzina:",
+    "allDay": "cały dzień"
+  },
   "planner": {
     "tabs": {
       "weeklyPlan": "Tygodniowy plan posiłków ({{household}})",
@@ -27,16 +46,23 @@
     "modal": {
       "title": "Dodaj danie: {{day}} ({{meal}})",
       "chooseFromBook": "Wybierz z książki przepisów",
-      "recipePlaceholderOption": "-- Wybierz przepis z książki przepisów --",
+      "search": "Szukaj dań …",
+      "noMatches": "Brak pasujących dań.",
       "customLabel": "Lub wpisz danie samodzielnie",
       "customPlaceholder": "np. naleśniki z sosem jabłkowym...",
-      "ingredientsLabel": "Składniki (oddzielone przecinkiem dla listy zakupów)",
+      "ingredientsLabel": "Składniki na listę zakupów (po jednym w wierszu)",
       "ingredientsPlaceholder": "np. 500g mąki, 4 jajka, 1L mleka...",
       "saving": "Zapisywanie …",
       "removeEntry": "Usuń wpis"
     }
   },
   "recipeBook": {
+    "quickAdd": {
+      "label": "Dodaj danie do listy",
+      "placeholder": "np. zapiekanka rybna",
+      "submit": "Dodaj",
+      "hint": "Wystarczy nazwa. Składniki i przygotowanie możesz dodać później albo zaimportować przepis."
+    },
     "image": {
       "noImageAria": "{{title}} bez zdjęcia",
       "unavailable": "Zdjęcie przepisu jest niedostępne"
@@ -108,16 +134,16 @@
       "importRunningAria": "Trwa import",
       "kicker": "Wyszukiwarka przepisów",
       "title": "Zaimportuj przepis z sieci",
-      "description": "Wklej link do przepisu, pinezkę Pinterest lub publiczny Facebook Reel. Treści z mediów społecznościowych są zawsze otwierane do sprawdzenia przed zapisaniem.",
+      "description": "Wklej link do przepisu, pin z Pinteresta, post z Instagrama lub publiczną rolkę z Facebooka. Treści z mediów społecznościowych zawsze sprawdzasz przed zapisaniem.",
       "platformsAria": "Przykłady obsługiwanych stron",
       "morePlatforms": "więcej stron z przepisami",
       "howto": "<strong>Bez kopiowania na Androidzie:</strong> Zainstaluj raz LX jako aplikację. Następnie importuj ze stron z przepisami, Pinterest lub Facebooka przez <b>Udostępnij → LX Familie</b>.",
       "urlLabel": "Publiczny link do przepisu",
       "urlPlaceholder": "https://www.pinterest.de/pin/... lub strona przepisu",
-      "socialTextTitle": "Dodaj podpis z Facebooka",
-      "socialTextSummary": "Przydatne, gdy Facebook udostępnia tylko link",
+      "socialTextTitle": "Wklej opis z Instagrama lub Facebooka",
+      "socialTextSummary": "Często potrzebne, bo Instagram rzadko udostępnia tekst z samym linkiem",
       "socialTextLabel": "Podpis lub tekst przepisu z Rolki",
-      "socialTextPlaceholder": "Wklej tytuł, składniki i sposób przygotowania z podpisu Rolki …",
+      "socialTextPlaceholder": "Wklej tytuł, składniki i przygotowanie z opisu …",
       "socialTextHint": "Tekst zostaje na Twoim serwerze LX i otwiera się jako edytowalny szkic.",
       "submitLoading": "Odczytywanie przepisu …",
       "submit": "Zaimportuj przepis teraz",
@@ -126,6 +152,7 @@
     "review": {
       "kicker": "Zaimportowany szkic",
       "facebookKicker": "Odczytane z Facebook Reels",
+      "instagramKicker": "Odczytano z Instagrama",
       "sharedKicker": "Udostępnione z My Recipe Box",
       "title": "Sprawdź raz, a potem zapisz",
       "description": "Podpisy Rolek mogą pomijać ilości, kolejność lub pojedyncze kroki. Dodaj poniżej wszystko, czego brakuje.",
