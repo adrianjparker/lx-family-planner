@@ -1,4 +1,43 @@
 {
+  "lifts": {
+    "title": "Lifts",
+    "hint": "Ask someone to drop off or collect. They get a message on the hub and can confirm there.",
+    "needed": {
+      "dropoff": "Drop-off needed",
+      "pickup": "Collection needed"
+    },
+    "time": {
+      "dropoff": "Drop-off time",
+      "pickup": "Collection time"
+    },
+    "ask": {
+      "dropoff": "Ask for the drop-off",
+      "pickup": "Ask for the collection"
+    },
+    "askWho": "Who should be asked?",
+    "nobodyAsked": "Nobody has been asked yet. Choose at least one person to send a message.",
+    "kinds": {
+      "dropoff": "Drop-off",
+      "pickup": "Collection"
+    },
+    "waitingFor": "waiting for {{names}}",
+    "nobodyYet": "nobody yet",
+    "everyTime": "Every time",
+    "yes": "I can do it",
+    "no": "I can't",
+    "withdraw": "I can't do it after all",
+    "reopen": "Ask again",
+    "requestsTitle": "Can you help with a lift?",
+    "question": {
+      "dropoff": "Can you drop off {{name}}?",
+      "pickup": "Can you collect {{name}}?"
+    },
+    "questionGeneral": {
+      "dropoff": "Can you do a drop-off?",
+      "pickup": "Can you do a collection?"
+    },
+    "managedHint": "This entry was added because the lift was confirmed. It changes with the original event."
+  },
   "fileImport": {
     "title": "Import calendar file",
     "description": "The preview does not change any data. Maximum 4 MB and 2,000 events or series.",

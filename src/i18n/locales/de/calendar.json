@@ -1,4 +1,43 @@
 {
+  "lifts": {
+    "title": "Fahrten",
+    "hint": "Bitte jemanden ums Hinbringen oder Abholen. Die Person bekommt eine Nachricht in LX und kann dort zusagen.",
+    "needed": {
+      "dropoff": "Hinfahrt nötig",
+      "pickup": "Abholung nötig"
+    },
+    "time": {
+      "dropoff": "Zeit fürs Hinbringen",
+      "pickup": "Zeit fürs Abholen"
+    },
+    "ask": {
+      "dropoff": "Für die Hinfahrt fragen",
+      "pickup": "Für die Abholung fragen"
+    },
+    "askWho": "Wer soll gefragt werden?",
+    "nobodyAsked": "Noch wurde niemand gefragt. Wähle mindestens eine Person aus, um eine Nachricht zu senden.",
+    "kinds": {
+      "dropoff": "Hinfahrt",
+      "pickup": "Abholung"
+    },
+    "waitingFor": "wartet auf {{names}}",
+    "nobodyYet": "noch niemand",
+    "everyTime": "Jedes Mal",
+    "yes": "Ich übernehme",
+    "no": "Ich kann nicht",
+    "withdraw": "Ich kann doch nicht",
+    "reopen": "Erneut fragen",
+    "requestsTitle": "Kannst du bei einer Fahrt helfen?",
+    "question": {
+      "dropoff": "Kannst du {{name}} hinbringen?",
+      "pickup": "Kannst du {{name}} abholen?"
+    },
+    "questionGeneral": {
+      "dropoff": "Kannst du eine Hinfahrt übernehmen?",
+      "pickup": "Kannst du eine Abholung übernehmen?"
+    },
+    "managedHint": "Dieser Eintrag entstand durch eine zugesagte Fahrt. Er ändert sich mit dem ursprünglichen Termin."
+  },
   "fileImport": {
     "title": "Kalenderdatei importieren",
     "description": "Die Vorschau ändert noch keine Daten. Maximal 4 MB und 2.000 Termine oder Serien.",

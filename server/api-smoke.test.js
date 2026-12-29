@@ -1034,6 +1034,148 @@ test('family flow stays isolated, authorized and internally consistent', async (
   );
   assert.deepEqual(updatedReminderEvent.body.record.reminders, [30, 10]);
 
+  // Lifts: ask, confirm, change, withdraw and clean up.
+  const actAs = memberId => request('/api/auth/member', {
+    method: 'POST',
+    headers: authenticatedHeaders,
+    body: JSON.stringify({ memberId, familyPassword: password })
+  });
+  const allEvents = async () =>
+    (await request('/api/resources/events', { headers: authenticatedHeaders }))
+      .body.records;
+  const inboxTitles = async () =>
+    (await request('/api/notifications', { headers: authenticatedHeaders }))
+      .body.notifications.map(notification => notification.title);
+  const liftEvent = await request('/api/resources/events', {
+    method: 'POST',
+    headers: authenticatedHeaders,
+    body: JSON.stringify({
+      title: 'Fußball',
+      date: '2098-01-06',
+      time: '17:30',
+      endTime: '19:00',
+      memberIds: [childOne.id],
+      lifts: {
+        dropoff: { askIds: [secondAdult.id, childTwo.id] },
+        pickup: { time: '19:10', askIds: [secondAdult.id] }
+      },
+      liftAnswers: { '2098-01-06': { dropoff: { memberId: adult.id } } }
+    })
+  }, 201);
+  const liftEventId = liftEvent.body.record.id;
+  assert.deepEqual(liftEvent.body.record.liftAnswers, {});
+  assert.deepEqual(
+    liftEvent.body.record.lifts.dropoff.askIds,
+    [secondAdult.id]
+  );
+  const answerLift = (kind, answer, status = 200, date = '2098-01-06') =>
+    request(`/api/events/${liftEventId}/lifts`, {
+      method: 'POST',
+      headers: authenticatedHeaders,
+      body: JSON.stringify({ kind, answer, date })
+    }, status);
+  await answerLift('dropoff', 'yes', 404, '2098-01-07');
+
+  await actAs(childTwo.id);
+  await answerLift('dropoff', 'yes', 403);
+  await actAs(secondAdult.id);
+  const childName = childOne.name.split(' ')[0];
+  const requestTitles = await inboxTitles();
+  assert.ok(requestTitles.includes(`Kannst du ${childName} hinbringen?`));
+  assert.ok(requestTitles.includes(`Kannst du ${childName} abholen?`));
+  await answerLift('dropoff', 'yes');
+  const driverEntry = (await allEvents()).find(event => event.liftFor?.eventId === liftEventId);
+  assert.deepEqual(driverEntry.memberIds, [secondAdult.id]);
+  assert.equal(driverEntry.title, `${childName} hinbringen: Fußball`);
+  assert.equal(driverEntry.time, '17:30');
+  await request(`/api/resources/events/${driverEntry.id}`, {
+    method: 'DELETE',
+    headers: authenticatedHeaders
+  }, 409);
+  await request(`/api/resources/events/${driverEntry.id}`, {
+    method: 'PATCH',
+    headers: authenticatedHeaders,
+    body: JSON.stringify({ title: 'Anders' })
+  }, 409);
+
+  await actAs(adult.id);
+  await answerLift('dropoff', 'yes', 409);
+  assert.ok((await inboxTitles()).some(title => title.includes('übernimmt: Hinfahrt')));
+  await request(`/api/resources/events/${liftEventId}`, {
+    method: 'PATCH',
+    headers: authenticatedHeaders,
+    body: JSON.stringify({ time: '17:00' })
+  });
+  assert.equal(
+    (await allEvents()).find(event => event.id === driverEntry.id).time,
+    '17:00'
+  );
+  await actAs(secondAdult.id);
+  await answerLift('pickup', 'no');
+  await answerLift('dropoff', 'withdraw');
+  assert.equal((await allEvents()).some(event => event.liftFor), false);
+  await answerLift('pickup', 'yes');
+  assert.equal(
+    (await allEvents()).find(event => event.liftFor).time,
+    '19:10'
+  );
+  await actAs(adult.id);
+  const liftTitles = await inboxTitles();
+  assert.ok(liftTitles.includes('Bisher kann niemand: Abholung'));
+  assert.ok(liftTitles.includes('Wieder offen: Hinfahrt'));
+  await request(`/api/resources/events/${liftEventId}`, {
+    method: 'DELETE',
+    headers: authenticatedHeaders
+  });
+  assert.equal((await allEvents()).some(event => event.liftFor), false);
+
+  // A weekly lift is confirmed once; the sweep keeps the next weeks filled
+  // and asks again for the part that is still open.
+  const weeklyLift = await request('/api/resources/events', {
+    method: 'POST',
+    headers: authenticatedHeaders,
+    body: JSON.stringify({
+      title: 'Schwimmen',
+      date: '2097-01-07',
+      time: '16:00',
+      endTime: '17:00',
+      memberIds: [childOne.id],
+      recurrenceRule: 'weekly',
+      lifts: {
+        dropoff: { askIds: [adult.id] },
+        pickup: { askIds: [secondAdult.id] }
+      }
+    })
+  }, 201);
+  await request(`/api/events/${weeklyLift.body.record.id}/lifts`, {
+    method: 'POST',
+    headers: authenticatedHeaders,
+    body: JSON.stringify({
+      kind: 'dropoff', answer: 'yes', date: '2097-01-07', everyTime: true
+    })
+  });
+  const weeklySweepNow = new Date('2097-01-06T09:00:00').getTime();
+  await app.locals.runEventReminderSweep(weeklySweepNow);
+  const weeklyEntries = (await allEvents()).filter(event => event.liftFor);
+  assert.equal(weeklyEntries.length, 8);
+  assert.ok(weeklyEntries.every(event => event.memberIds[0] === adult.id));
+  await app.locals.runEventReminderSweep(weeklySweepNow);
+  await actAs(secondAdult.id);
+  assert.equal(
+    (await request('/api/notifications', { headers: authenticatedHeaders }))
+      .body.notifications.filter(notification =>
+        notification.body.startsWith('Schwimmen') &&
+        notification.title === `Kannst du ${childName} abholen?`
+      ).length,
+    1
+  );
+  await actAs(adult.id);
+  await request(`/api/resources/events/${weeklyLift.body.record.id}`, {
+    method: 'DELETE',
+    headers: authenticatedHeaders
+  });
+  assert.equal((await allEvents()).some(event => event.liftFor), false);
+
   const trashReminderEvent = await request(
     '/api/resources/trashEvents',
     {

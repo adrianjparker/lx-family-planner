@@ -1,4 +1,36 @@
 {
+  "lifts": {
+    "kinds": {
+      "dropoff": "wegbrengen",
+      "pickup": "ophalen"
+    },
+    "request": {
+      "dropoff": "Kun je {{name}} wegbrengen?",
+      "pickup": "Kun je {{name}} ophalen?"
+    },
+    "requestGeneral": {
+      "dropoff": "Kun je iemand wegbrengen?",
+      "pickup": "Kun je iemand ophalen?"
+    },
+    "eventTitle": {
+      "dropoff": "{{name}} wegbrengen: {{title}}",
+      "pickup": "{{name}} ophalen: {{title}}"
+    },
+    "eventTitleGeneral": {
+      "dropoff": "Wegbrengen: {{title}}",
+      "pickup": "Ophalen: {{title}}"
+    },
+    "confirmed": "{{name}} doet het: {{kind}}",
+    "openAgain": "Weer iemand nodig: {{kind}}",
+    "nobody": "Nog niemand kan: {{kind}}",
+    "changed": "Je rit is gewijzigd: {{kind}}",
+    "cancelled": "Niet meer nodig: {{kind}}",
+    "privateTitle": "Rit voor een afspraak",
+    "privateBody": "Open LX voor de details.",
+    "managed": "Deze afspraak hoort bij een rit. Wijzig hem in de oorspronkelijke afspraak.",
+    "notAsked": "Je bent niet gevraagd voor deze rit.",
+    "taken": "{{name}} heeft al bevestigd."
+  },
   "events": {
     "groupChat": {
       "title": "Gezinschat",

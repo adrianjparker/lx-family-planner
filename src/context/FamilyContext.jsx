@@ -1631,6 +1631,17 @@ export function FamilyProvider({ children }) {
     withActionError
   ]);
 
+  const answerLift = useCallback((eventId, answer) =>
+    withActionError(async () => {
+      const data = await apiRequest(`/api/events/${eventId}/lifts`, {
+        method: 'POST',
+        body: JSON.stringify(answer)
+      });
+      // The driver's own calendar entry is created on the server.
+      await refreshBootstrap({ silent: true });
+      return data.record;
+    }), [refreshBootstrap, withActionError]);
+
   const deleteEvent = useCallback(eventId =>
     withActionError(async () => {
       const resolvedId = typeof eventId === 'object'
@@ -3614,6 +3625,7 @@ export function FamilyProvider({ children }) {
     deleteRecipe,
     events: calendarEvents,
     calendarSubscriptions,
+    answerLift,
     addCalendarSubscription,
     updateCalendarSubscription,
     syncCalendarSubscription,

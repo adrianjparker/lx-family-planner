@@ -1,4 +1,36 @@
 {
+  "lifts": {
+    "kinds": {
+      "dropoff": "zawiezienie",
+      "pickup": "odbiór"
+    },
+    "request": {
+      "dropoff": "Czy możesz zawieźć: {{name}}?",
+      "pickup": "Czy możesz odebrać: {{name}}?"
+    },
+    "requestGeneral": {
+      "dropoff": "Czy możesz kogoś zawieźć?",
+      "pickup": "Czy możesz kogoś odebrać?"
+    },
+    "eventTitle": {
+      "dropoff": "Zawieźć ({{name}}): {{title}}",
+      "pickup": "Odebrać ({{name}}): {{title}}"
+    },
+    "eventTitleGeneral": {
+      "dropoff": "Zawiezienie: {{title}}",
+      "pickup": "Odbiór: {{title}}"
+    },
+    "confirmed": "{{name}} – potwierdzone: {{kind}}",
+    "openAgain": "Znów ktoś potrzebny: {{kind}}",
+    "nobody": "Na razie nikt nie może: {{kind}}",
+    "changed": "Twój przejazd się zmienił: {{kind}}",
+    "cancelled": "Już niepotrzebne: {{kind}}",
+    "privateTitle": "Przejazd na wydarzenie",
+    "privateBody": "Otwórz LX, aby zobaczyć szczegóły.",
+    "managed": "Ten wpis należy do przejazdu. Zmień go w pierwotnym wydarzeniu.",
+    "notAsked": "Nie poproszono Cię o ten przejazd.",
+    "taken": "{{name}} – już potwierdzone."
+  },
   "events": {
     "groupChat": {
       "title": "Czat rodzinny",

@@ -1,4 +1,36 @@
 {
+  "lifts": {
+    "kinds": {
+      "dropoff": "trajet aller",
+      "pickup": "trajet retour"
+    },
+    "request": {
+      "dropoff": "Peux-tu déposer {{name}} ?",
+      "pickup": "Peux-tu aller chercher {{name}} ?"
+    },
+    "requestGeneral": {
+      "dropoff": "Peux-tu faire le trajet aller ?",
+      "pickup": "Peux-tu faire le trajet retour ?"
+    },
+    "eventTitle": {
+      "dropoff": "Déposer {{name}} : {{title}}",
+      "pickup": "Aller chercher {{name}} : {{title}}"
+    },
+    "eventTitleGeneral": {
+      "dropoff": "Trajet aller : {{title}}",
+      "pickup": "Trajet retour : {{title}}"
+    },
+    "confirmed": "{{name}} s'occupe du {{kind}}",
+    "openAgain": "De nouveau à pourvoir : {{kind}}",
+    "nobody": "Personne de disponible : {{kind}}",
+    "changed": "Ton trajet a changé : {{kind}}",
+    "cancelled": "Plus nécessaire : {{kind}}",
+    "privateTitle": "Trajet pour un événement",
+    "privateBody": "Ouvre LX pour voir les détails.",
+    "managed": "Cette entrée fait partie d'un trajet. Modifiez-la dans l'événement d'origine.",
+    "notAsked": "On ne t'a pas demandé ce trajet.",
+    "taken": "{{name}} a déjà confirmé."
+  },
   "events": {
     "groupChat": {
       "title": "Discussion familiale",

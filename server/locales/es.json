@@ -1,4 +1,36 @@
 {
+  "lifts": {
+    "kinds": {
+      "dropoff": "viaje de ida",
+      "pickup": "recogida"
+    },
+    "request": {
+      "dropoff": "¿Puedes llevar a {{name}}?",
+      "pickup": "¿Puedes recoger a {{name}}?"
+    },
+    "requestGeneral": {
+      "dropoff": "¿Puedes hacer el viaje de ida?",
+      "pickup": "¿Puedes hacer la recogida?"
+    },
+    "eventTitle": {
+      "dropoff": "Llevar a {{name}}: {{title}}",
+      "pickup": "Recoger a {{name}}: {{title}}"
+    },
+    "eventTitleGeneral": {
+      "dropoff": "Viaje de ida: {{title}}",
+      "pickup": "Recogida: {{title}}"
+    },
+    "confirmed": "{{name}} se encarga: {{kind}}",
+    "openAgain": "Hace falta alguien de nuevo: {{kind}}",
+    "nobody": "Nadie puede por ahora: {{kind}}",
+    "changed": "Tu viaje ha cambiado: {{kind}}",
+    "cancelled": "Ya no hace falta: {{kind}}",
+    "privateTitle": "Viaje para un evento",
+    "privateBody": "Abre LX para ver los detalles.",
+    "managed": "Esta entrada pertenece a un viaje. Cámbiala en el evento original.",
+    "notAsked": "No se te ha pedido este viaje.",
+    "taken": "{{name}} ya lo ha confirmado."
+  },
   "events": {
     "groupChat": {
       "title": "Chat familiar",

@@ -4,6 +4,7 @@ import {
   Calendar as CalendarIcon,
   CalendarPlus,
   CakeSlice,
+  CarFront,
   BellRing,
   CalendarDays,
   ChevronLeft,
@@ -37,6 +38,7 @@ import { formatDate } from '../../utils/formatting';
 import CalendarSubscriptionManager from './CalendarSubscriptionManager';
 import EventReminderDialog from './EventReminderDialog';
 import CalendarEventDialog from './CalendarEventDialog';
+import EventLifts, { LiftRequests } from './EventLifts';
 import CalendarImportDialog from './CalendarImportDialog';
 import {
   calendarEventColor,
@@ -646,6 +648,8 @@ export default function CalendarView() {
         </div>
       </section>
 
+      <LiftRequests />
+
       <section className="calendar-control-deck">
         <div className="calendar-person-filter" aria-label={t('view.filter.ariaLabel')}>
           <button
@@ -980,16 +984,21 @@ export default function CalendarView() {
                               </span>
                             )}
                           </div>
+                          {!event.liftFor && <EventLifts event={event} />}
                           {displayEvent.notes && <p>{displayEvent.notes}</p>}
                         </div>
 
-                        {event.readOnly || !canManage ? (
+                        {event.readOnly || event.liftFor || !canManage ? (
                           <span
                             className="calendar-event-readonly"
-                            title={t('view.event.readOnlyTitle')}
+                            title={event.liftFor
+                              ? t('lifts.managedHint')
+                              : t('view.event.readOnlyTitle')}
                           >
                             {event.birthdayMemberId
                               ? <CakeSlice size={16} />
+                              : event.liftFor
+                                ? <CarFront size={16} />
                               : <Cloud size={16} />}
                           </span>
                         ) : (

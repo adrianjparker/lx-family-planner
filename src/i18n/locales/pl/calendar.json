@@ -1,4 +1,43 @@
 {
+  "lifts": {
+    "title": "Przejazdy",
+    "hint": "Poproś kogoś o zawiezienie lub odbiór. Ta osoba dostanie wiadomość w LX i może tam potwierdzić.",
+    "needed": {
+      "dropoff": "Potrzebne zawiezienie",
+      "pickup": "Potrzebny odbiór"
+    },
+    "time": {
+      "dropoff": "Godzina zawiezienia",
+      "pickup": "Godzina odbioru"
+    },
+    "ask": {
+      "dropoff": "Zapytaj o zawiezienie",
+      "pickup": "Zapytaj o odbiór"
+    },
+    "askWho": "Kogo zapytać?",
+    "nobodyAsked": "Nikogo jeszcze nie zapytano. Wybierz co najmniej jedną osobę, aby wysłać wiadomość.",
+    "kinds": {
+      "dropoff": "Zawiezienie",
+      "pickup": "Odbiór"
+    },
+    "waitingFor": "oczekiwanie: {{names}}",
+    "nobodyYet": "jeszcze nikt",
+    "everyTime": "Za każdym razem",
+    "yes": "Mogę",
+    "no": "Nie mogę",
+    "withdraw": "Jednak nie mogę",
+    "reopen": "Zapytaj ponownie",
+    "requestsTitle": "Czy możesz pomóc z przejazdem?",
+    "question": {
+      "dropoff": "Czy możesz zawieźć: {{name}}?",
+      "pickup": "Czy możesz odebrać: {{name}}?"
+    },
+    "questionGeneral": {
+      "dropoff": "Czy możesz kogoś zawieźć?",
+      "pickup": "Czy możesz kogoś odebrać?"
+    },
+    "managedHint": "Ten wpis powstał po potwierdzeniu przejazdu. Zmienia się razem z pierwotnym wydarzeniem."
+  },
   "fileImport": {
     "title": "Importuj kalendarz",
     "description": "Podgląd nie zmienia danych. Maksymalnie 4 MB i 2000 wydarzeń lub serii.",

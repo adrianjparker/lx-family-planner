@@ -1,4 +1,43 @@
 {
+  "lifts": {
+    "title": "Viajes",
+    "hint": "Pide a alguien que lleve o recoja. Recibe un mensaje en LX y puede confirmarlo allí.",
+    "needed": {
+      "dropoff": "Hace falta llevar",
+      "pickup": "Hace falta recoger"
+    },
+    "time": {
+      "dropoff": "Hora de llevar",
+      "pickup": "Hora de recoger"
+    },
+    "ask": {
+      "dropoff": "Pedir la ida",
+      "pickup": "Pedir la recogida"
+    },
+    "askWho": "¿A quién preguntar?",
+    "nobodyAsked": "Todavía no se ha preguntado a nadie. Elige al menos una persona para enviar un mensaje.",
+    "kinds": {
+      "dropoff": "Ida",
+      "pickup": "Recogida"
+    },
+    "waitingFor": "esperando a {{names}}",
+    "nobodyYet": "nadie todavía",
+    "everyTime": "Siempre",
+    "yes": "Yo puedo",
+    "no": "No puedo",
+    "withdraw": "Al final no puedo",
+    "reopen": "Volver a preguntar",
+    "requestsTitle": "¿Puedes ayudar con un viaje?",
+    "question": {
+      "dropoff": "¿Puedes llevar a {{name}}?",
+      "pickup": "¿Puedes recoger a {{name}}?"
+    },
+    "questionGeneral": {
+      "dropoff": "¿Puedes hacer la ida?",
+      "pickup": "¿Puedes hacer la recogida?"
+    },
+    "managedHint": "Esta entrada se creó al confirmar un viaje. Cambia con el evento original."
+  },
   "fileImport": {
     "title": "Importar calendario",
     "description": "La vista previa no cambia datos. Máximo 4 MB y 2.000 eventos o series.",

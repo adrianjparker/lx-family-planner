@@ -1,4 +1,43 @@
 {
+  "lifts": {
+    "title": "接送",
+    "hint": "请人帮忙送或接。对方会在 LX 收到消息，并可直接确认。",
+    "needed": {
+      "dropoff": "需要送",
+      "pickup": "需要接"
+    },
+    "time": {
+      "dropoff": "送的时间",
+      "pickup": "接的时间"
+    },
+    "ask": {
+      "dropoff": "请人送",
+      "pickup": "请人接"
+    },
+    "askWho": "要问谁？",
+    "nobodyAsked": "还没有询问任何人。请至少选择一人以发送消息。",
+    "kinds": {
+      "dropoff": "送",
+      "pickup": "接"
+    },
+    "waitingFor": "等待 {{names}}",
+    "nobodyYet": "暂无",
+    "everyTime": "每次都是",
+    "yes": "我可以",
+    "no": "我不行",
+    "withdraw": "我还是去不了",
+    "reopen": "重新询问",
+    "requestsTitle": "你能帮忙接送吗？",
+    "question": {
+      "dropoff": "你能送 {{name}} 吗？",
+      "pickup": "你能接 {{name}} 吗？"
+    },
+    "questionGeneral": {
+      "dropoff": "你能负责送吗？",
+      "pickup": "你能负责接吗？"
+    },
+    "managedHint": "此条目因接送确认而生成，会随原日程一起变化。"
+  },
   "fileImport": {
     "title": "导入日历文件",
     "description": "预览不会更改数据。最大 4 MB，最多 2,000 个事件或系列。",

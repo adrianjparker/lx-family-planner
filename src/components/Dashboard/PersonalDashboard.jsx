@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useFamily } from '../../context/FamilyContext';
 import { displayShoppingItemIcon } from '../../../shared/shoppingItemIcons.js';
+import { LiftRequests } from '../Calendar/EventLifts';
 import { initialTrashEvents } from '../Calendar/TrashCalendarView';
 import ChildDashboard from './ChildDashboard';
 import PetDashboard from './PetDashboard';
@@ -298,6 +299,7 @@ export default function PersonalDashboard() {
 
   return (
     <div className="adult-dashboard">
+      <LiftRequests />
       <div
         className="adult-hero"
         style={{ '--member-color': activeMember?.color || '#246b58' }}

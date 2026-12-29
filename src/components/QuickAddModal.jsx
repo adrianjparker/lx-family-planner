@@ -17,6 +17,7 @@ import {
 } from '../constants/roles';
 import EventReminderPicker from './Calendar/EventReminderPicker';
 import EventAudiencePicker from './Calendar/EventAudiencePicker';
+import EventLiftsPicker from './Calendar/EventLiftsPicker';
 import { useViewportScrollLock } from '../hooks/useViewportScrollLock';
 import { useVisualViewportDialog } from '../hooks/useVisualViewportDialog';
 
@@ -60,6 +61,7 @@ export default function QuickAddModal() {
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
   const [reminders, setReminders] = useState([60]);
+  const [lifts, setLifts] = useState({});
   const [saving, setSaving] = useState(false);
   const shouldAutofocusTitle = Boolean(
     typeof window !== 'undefined' &&
@@ -100,6 +102,7 @@ export default function QuickAddModal() {
     setAllDay(false);
     setEndDate(preset.endDate || '');
     setEndTime(preset.endTime || '');
+    setLifts({});
     setQuickAddEventPreset(null);
   }, [
     activeMemberId,
@@ -128,6 +131,7 @@ export default function QuickAddModal() {
           endTime: allDay ? '' : endTime,
           memberId: eventMemberIds[0] || 'all',
           memberIds: eventMemberIds,
+          lifts: recipientFamilyIds.length ? {} : lifts,
           location,
           notes,
           category: 'Allgemein',
@@ -302,6 +306,16 @@ export default function QuickAddModal() {
                 value={eventMemberIds}
                 onChange={setEventMemberIds}
               />
+              {canManageFamily(activeMember) && !recipientFamilyIds.length ? (
+                <EventLiftsPicker
+                  members={members}
+                  value={lifts}
+                  onChange={setLifts}
+                  startTime={time}
+                  endTime={endTime}
+                  allDay={allDay}
+                />
+              ) : null}
               <div className="form-group">
                 <label className="form-label">{t('quickAdd.locationOptional')}</label>
                 <input type="text" className="form-input" placeholder={t('quickAdd.locationPlaceholder')} value={location} onChange={e => setLocation(e.target.value)} />
