@@ -182,6 +182,54 @@
       "pickupCount_one": "{{count}} recogida",
       "pickupCount_other": "{{count}} recogidas"
     },
+    "repeat": {
+      "label": "Se repite",
+      "startLabel": "Primera fecha de recogida",
+      "startHint": "Elige cualquier día de recogida de este contenedor. Las siguientes se calculan a partir de él.",
+      "skippedLabel": "Fechas omitidas (toca para restaurar)",
+      "restoreAria": "Restaurar {{date}}",
+      "options": {
+        "once": "Solo una vez",
+        "w1": "Cada semana",
+        "w2": "Cada 2 semanas",
+        "w3": "Cada 3 semanas",
+        "w4": "Cada 4 semanas",
+        "w6": "Cada 6 semanas",
+        "w8": "Cada 8 semanas",
+        "other": "Cada {{weeks}} semanas"
+      }
+    },
+    "series": {
+      "kicker": "Recogidas periódicas",
+      "title": "Tus contenedores",
+      "edit": "Editar recogida",
+      "editAria": "Editar {{title}}",
+      "remove": "Eliminar recogida",
+      "removeAria": "Eliminar todas las recogidas de {{title}}",
+      "skip": "Omitir esta fecha",
+      "confirmRemove": "¿Eliminar \"{{title}}\" y todas sus recogidas?",
+      "confirmSkip": "¿Omitir \"{{title}}\" el {{date}}? Las demás recogidas no cambian."
+    },
+    "holiday": {
+      "kicker": "Calendario festivo",
+      "title": "Cambios temporales",
+      "add": "Añadir calendario festivo",
+      "edit": "Editar calendario festivo",
+      "remove": "Eliminar calendario festivo",
+      "defaultName": "Recogidas de Navidad",
+      "hint": "Pausa las recogidas periódicas entre dos fechas para que puedas añadir las de sustitución. Después continúa el calendario habitual.",
+      "from": "Pausar desde",
+      "to": "Pausar hasta",
+      "pickups": "Recogidas en este periodo",
+      "empty": "Aún no hay recogidas. No se recoge nada en este periodo hasta que añadas una.",
+      "addPickup": "Añadir una recogida",
+      "copyRegular": "Copiar las fechas habituales",
+      "save": "Guardar calendario festivo",
+      "paused": "Recogidas periódicas en pausa",
+      "confirmRemove": "¿Eliminar \"{{title}}\" y sus recogidas? Se reanudan las recogidas periódicas.",
+      "savedTitle": "Calendario festivo guardado",
+      "savedBody": "Las recogidas periódicas están en pausa del {{from}} al {{to}}."
+    },
     "next": {
       "kicker": "Próxima recogida de basura",
       "callout": "Saca el contenedor"
@@ -207,6 +255,8 @@
     },
     "types": {
       "rest": "Residuos generales (contenedor negro)",
+      "recycling": "Reciclaje (contenedor azul)",
+      "food": "Restos de comida (contenedor verde)",
       "papier": "Papel (contenedor azul)",
       "bio": "Residuos orgánicos (contenedor marrón/verde)",
       "gelb": "Bolsa amarilla / reciclables"
@@ -217,6 +267,9 @@
       "importSuccessTitle": "Calendario de basura importado",
       "importSuccessBody_one": "Se importó {{count}} fecha de recogida y te recuerda con un día de antelación por defecto.",
       "importSuccessBody_other": "Se importaron {{count}} fechas de recogida y te recuerdan con un día de antelación por defecto.",
+      "skippedTitle": "Recogida omitida",
+      "skippedBody": "Se ha omitido {{title}} el {{date}}.",
+      "seriesSavedBody": "{{frequency}}, a partir del {{date}}.",
       "addedTitle": "Recogida guardada",
       "addedBody": "Se ha guardado la recogida del {{date}}.",
       "reminderSavedTitle": "Recordatorio guardado",

@@ -182,6 +182,54 @@
       "pickupCount_one": "{{count}} ophaling",
       "pickupCount_other": "{{count}} ophalingen"
     },
+    "repeat": {
+      "label": "Herhaalt zich",
+      "startLabel": "Eerste ophaaldatum",
+      "startHint": "Kies een dag waarop deze container wordt geleegd. Latere data worden daaruit berekend.",
+      "skippedLabel": "Overgeslagen data (tik om te herstellen)",
+      "restoreAria": "{{date}} herstellen",
+      "options": {
+        "once": "Eenmalig",
+        "w1": "Elke week",
+        "w2": "Elke 2 weken",
+        "w3": "Elke 3 weken",
+        "w4": "Elke 4 weken",
+        "w6": "Elke 6 weken",
+        "w8": "Elke 8 weken",
+        "other": "Elke {{weeks}} weken"
+      }
+    },
+    "series": {
+      "kicker": "Vaste ophaaldagen",
+      "title": "Jullie containers",
+      "edit": "Ophaalschema bewerken",
+      "editAria": "{{title}} bewerken",
+      "remove": "Ophaalschema verwijderen",
+      "removeAria": "Alle ophaaldagen voor {{title}} verwijderen",
+      "skip": "Deze datum overslaan",
+      "confirmRemove": "\"{{title}}\" en alle ophaaldagen verwijderen?",
+      "confirmSkip": "\"{{title}}\" op {{date}} overslaan? Andere ophaaldagen blijven staan."
+    },
+    "holiday": {
+      "kicker": "Feestdagenschema",
+      "title": "Tijdelijke wijzigingen",
+      "add": "Feestdagenschema toevoegen",
+      "edit": "Feestdagenschema bewerken",
+      "remove": "Feestdagenschema verwijderen",
+      "defaultName": "Ophaaldagen rond Kerst",
+      "hint": "Pauzeert de vaste ophaaldagen tussen twee datums, zodat je de vervangende dagen kunt invoeren. Daarna gaat het gewone schema verder.",
+      "from": "Pauzeren vanaf",
+      "to": "Pauzeren tot en met",
+      "pickups": "Ophaaldagen in deze periode",
+      "empty": "Nog geen ophaaldagen. In deze periode wordt niets opgehaald totdat je er een toevoegt.",
+      "addPickup": "Ophaaldag toevoegen",
+      "copyRegular": "Gewone datums overnemen",
+      "save": "Feestdagenschema opslaan",
+      "paused": "Vaste ophaaldagen gepauzeerd",
+      "confirmRemove": "\"{{title}}\" en de ophaaldagen verwijderen? De vaste ophaaldagen gaan dan weer door.",
+      "savedTitle": "Feestdagenschema opgeslagen",
+      "savedBody": "De vaste ophaaldagen zijn gepauzeerd van {{from}} tot en met {{to}}."
+    },
     "next": {
       "kicker": "Volgende afvalinzameling",
       "callout": "Zet de container buiten"
@@ -207,6 +255,8 @@
     },
     "types": {
       "rest": "Restafval (grijze container)",
+      "recycling": "Recycling (blauwe container)",
+      "food": "Etensresten (groene container)",
       "papier": "Papier (blauwe container)",
       "bio": "GFT (groene container)",
       "gelb": "Gele zak / PMD"
@@ -217,6 +267,9 @@
       "importSuccessTitle": "Afvalkalender geïmporteerd",
       "importSuccessBody_one": "{{count}} ophaaldatum is geïmporteerd en herinnert je standaard één dag vooraf.",
       "importSuccessBody_other": "{{count}} ophaaldatums zijn geïmporteerd en herinneren je standaard één dag vooraf.",
+      "skippedTitle": "Ophaaldag overgeslagen",
+      "skippedBody": "{{title}} op {{date}} is overgeslagen.",
+      "seriesSavedBody": "{{frequency}}, vanaf {{date}}.",
       "addedTitle": "Ophaling opgeslagen",
       "addedBody": "De ophaling op {{date}} is opgeslagen.",
       "reminderSavedTitle": "Herinnering opgeslagen",

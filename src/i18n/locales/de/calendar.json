@@ -193,6 +193,54 @@
       "pickupCount_one": "{{count}} Abholung",
       "pickupCount_other": "{{count}} Abholungen"
     },
+    "repeat": {
+      "label": "Wiederholt sich",
+      "startLabel": "Erstes Abholdatum",
+      "startHint": "Wähle einen beliebigen Abholtag dieser Tonne. Weitere Termine werden daraus berechnet.",
+      "skippedLabel": "Ausgelassene Termine (zum Wiederherstellen antippen)",
+      "restoreAria": "{{date}} wiederherstellen",
+      "options": {
+        "once": "Nur einmal",
+        "w1": "Jede Woche",
+        "w2": "Alle 2 Wochen",
+        "w3": "Alle 3 Wochen",
+        "w4": "Alle 4 Wochen",
+        "w6": "Alle 6 Wochen",
+        "w8": "Alle 8 Wochen",
+        "other": "Alle {{weeks}} Wochen"
+      }
+    },
+    "series": {
+      "kicker": "Regelmäßige Abholung",
+      "title": "Eure Tonnen",
+      "edit": "Abholung bearbeiten",
+      "editAria": "{{title}} bearbeiten",
+      "remove": "Abholung entfernen",
+      "removeAria": "Alle Abholtermine für {{title}} entfernen",
+      "skip": "Diesen Termin auslassen",
+      "confirmRemove": "\"{{title}}\" und alle zugehörigen Abholtermine entfernen?",
+      "confirmSkip": "\"{{title}}\" am {{date}} auslassen? Alle anderen Termine bleiben erhalten."
+    },
+    "holiday": {
+      "kicker": "Feiertagsplan",
+      "title": "Vorübergehende Änderungen",
+      "add": "Feiertagsplan hinzufügen",
+      "edit": "Feiertagsplan bearbeiten",
+      "remove": "Feiertagsplan entfernen",
+      "defaultName": "Abholung an Weihnachten",
+      "hint": "Pausiert die regelmäßige Abholung zwischen zwei Daten, damit ihr die Ersatztermine eintragen könnt. Danach läuft der normale Plan weiter.",
+      "from": "Pause ab",
+      "to": "Pause bis",
+      "pickups": "Abholungen in diesem Zeitraum",
+      "empty": "Noch keine Abholungen. In diesem Zeitraum wird nichts abgeholt, bis ihr etwas eintragt.",
+      "addPickup": "Abholung hinzufügen",
+      "copyRegular": "Reguläre Termine übernehmen",
+      "save": "Feiertagsplan speichern",
+      "paused": "Regelmäßige Abholung pausiert",
+      "confirmRemove": "\"{{title}}\" samt Abholterminen entfernen? Die regelmäßige Abholung läuft dann wieder.",
+      "savedTitle": "Feiertagsplan gespeichert",
+      "savedBody": "Die regelmäßige Abholung pausiert vom {{from}} bis {{to}}."
+    },
     "next": {
       "kicker": "Nächste Müllabfuhr",
       "callout": "Tonne rausstellen"
@@ -218,6 +266,8 @@
     },
     "types": {
       "rest": "Restmüll (Schwarze Tonne)",
+      "recycling": "Recycling (Blaue Tonne)",
+      "food": "Speisereste (Grüne Tonne)",
       "papier": "Altpapier (Blaue Tonne)",
       "bio": "Biomüll (Braune/Grüne Tonne)",
       "gelb": "Gelber Sack / Wertstoff"
@@ -228,6 +278,9 @@
       "importSuccessTitle": "Müllkalender importiert",
       "importSuccessBody_one": "{{count}} Abholtermin wurde übernommen und erinnert standardmäßig einen Tag vorher.",
       "importSuccessBody_other": "{{count}} Abholtermine wurden übernommen und erinnern standardmäßig einen Tag vorher.",
+      "skippedTitle": "Termin ausgelassen",
+      "skippedBody": "{{title}} am {{date}} wurde ausgelassen.",
+      "seriesSavedBody": "{{frequency}}, ab {{date}}.",
       "addedTitle": "Mülltermin eingetragen",
       "addedBody": "Die Abholung am {{date}} ist gespeichert.",
       "reminderSavedTitle": "Erinnerung gespeichert",

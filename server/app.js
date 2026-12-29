@@ -43,6 +43,12 @@ import {
   normalizeCalendarRecurrence
 } from '../shared/calendarRecurrence.js';
 import {
+  expandTrashEvents,
+  normalizeExcludedDates,
+  normalizeOverridePickups,
+  trashEventIsOverride
+} from '../shared/trashSchedule.js';
+import {
   DEFAULT_GOTIFY_RULES,
   DEFAULT_WEB_PUSH_PREFERENCES
 } from '../shared/notificationEvents.js';
@@ -4643,16 +4649,28 @@ function sanitizeTrashEvent(value, existing = null) {
     error.statusCode = 400;
     throw error;
   }
+  const isOverride = trashEventIsOverride(input);
+  const endDate = isOverride ? cleanDate(input.endDate, '') : '';
+  if (isOverride && (!endDate || endDate < date)) {
+    const error = new Error(translate('errors.eventEndInvalid'));
+    error.statusCode = 400;
+    throw error;
+  }
   return {
     ...(existing || {}),
     ...input,
+    ...(isOverride
+      ? { endDate, pickups: normalizeOverridePickups(input.pickups) }
+      : {}),
     title: requireText(input.title, translate('fields.trashLabel'), 240),
     date,
     type: cleanText(input.type, 'rest', 40),
     household: cleanText(input.household, 'familie', 100),
     reminders: Object.hasOwn(input, 'reminders')
       ? normalizeTrashReminders(input.reminders)
-      : normalizeTrashReminders(existing?.reminders)
+      : normalizeTrashReminders(existing?.reminders),
+    ...normalizeCalendarRecurrence(isOverride ? {} : input),
+    excludedDates: normalizeExcludedDates(input.excludedDates)
   };
 }
 
@@ -5557,7 +5575,14 @@ export function createApp() {
             tagPrefix: 'event-reminder',
             publishReason: 'event-reminder'
           })),
-          ...(resources.trashEvents || []).map(record => {
+          ...expandTrashEvents(resources.trashEvents, {
+            rangeStart: new Date(now - 2 * 86_400_000)
+              .toISOString()
+              .slice(0, 10),
+            rangeEnd: new Date(now + 8 * 86_400_000)
+              .toISOString()
+              .slice(0, 10)
+          }).map(record => {
             const event = trashReminderEvent(record);
             return {
               event,
