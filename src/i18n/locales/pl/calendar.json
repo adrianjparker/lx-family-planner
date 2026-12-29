@@ -297,6 +297,7 @@
   "reminderPicker": {
     "title": "Kiedy LX ma Ci przypomnieć?",
     "subtitle": "Wybierz jedną lub więcej godzin",
+    "none": "Bez przypomnienia",
     "off": "Wyłączone",
     "activeHint": "LX przypomni Ci na wszystkich urządzeniach włączonych dla tego profilu.",
     "inactiveHint": "Bez wyboru dla tego wpisu nie zostanie wysłane żadne przypomnienie."

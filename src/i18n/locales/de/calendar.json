@@ -308,6 +308,7 @@
   "reminderPicker": {
     "title": "Wann soll LX erinnern?",
     "subtitle": "Wähle einen oder mehrere Zeitpunkte",
+    "none": "Keine Erinnerung",
     "off": "Aus",
     "activeHint": "LX erinnert auf allen für das Profil freigeschalteten Geräten.",
     "inactiveHint": "Ohne Auswahl wird für diesen Eintrag keine Erinnerung gesendet."

@@ -297,6 +297,7 @@
   "reminderPicker": {
     "title": "Quando deve ricordartelo LX?",
     "subtitle": "Scegli uno o più orari",
+    "none": "Nessun promemoria",
     "off": "Disattivato",
     "activeHint": "LX ti ricorda su tutti i dispositivi abilitati per questo profilo.",
     "inactiveHint": "Senza una selezione, non verrà inviato nessun promemoria per questa voce."
