@@ -53,16 +53,60 @@ export function trashEventIsSeries(record) {
   return calendarRecurrenceIsActive(record);
 }
 
+// A holiday schedule pauses the regular collections of its household between
+// `date` and `endDate` (inclusive) and brings its own manual pickups.
+export const TRASH_OVERRIDE_TYPE = 'holiday-override';
+
+const MAX_OVERRIDE_PICKUPS = 60;
+
+export function trashEventIsOverride(record) {
+  return record?.type === TRASH_OVERRIDE_TYPE;
+}
+
+export function normalizeOverridePickups(value) {
+  return (Array.isArray(value) ? value : [])
+    .filter(pickup => /^\d{4}-\d{2}-\d{2}$/.test(String(pickup?.date || '')))
+    .slice(0, MAX_OVERRIDE_PICKUPS)
+    .map((pickup, index) => ({
+      id: String(pickup.id || `p${index + 1}`).slice(0, 60),
+      type: String(pickup.type || 'rest').slice(0, 40),
+      title: String(pickup.title || '').trim().slice(0, 240),
+      date: pickup.date
+    }));
+}
+
+const householdOf = record => record?.household || 'familie';
+
+function overridePickups(override) {
+  return normalizeOverridePickups(override.pickups).map(pickup => ({
+    ...pickup,
+    id: `${override.id}-${pickup.id}`,
+    overrideId: override.id,
+    overridePickupId: pickup.id,
+    household: householdOf(override),
+    reminders: override.reminders
+  }));
+}
+
 /**
  * Expands regular bin collections for the requested window. Every pickup keeps
- * the id of its stored series, and individually skipped dates are left out.
+ * the id of its stored series. Individually skipped dates and dates inside a
+ * holiday schedule are left out; the holiday's own pickups are added instead.
  */
 export function expandTrashEvents(records, options = {}) {
-  return (Array.isArray(records) ? records : []).flatMap(record => {
+  const source = Array.isArray(records) ? records : [];
+  const overrides = source.filter(trashEventIsOverride);
+  return source.flatMap(record => {
+    if (trashEventIsOverride(record)) return overridePickups(record);
     if (!trashEventIsSeries(record)) return [record];
     const excluded = new Set(normalizeExcludedDates(record.excludedDates));
+    const paused = date => overrides.some(override =>
+      householdOf(override) === householdOf(record) &&
+      date >= override.date &&
+      date <= override.endDate
+    );
     return expandCalendarEventSeries([record], options)
-      .filter(pickup => !excluded.has(pickup.date));
+      .filter(pickup => !excluded.has(pickup.date) && !paused(pickup.date));
   });
 }
 

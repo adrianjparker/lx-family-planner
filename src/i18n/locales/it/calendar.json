@@ -210,6 +210,26 @@
       "confirmRemove": "Rimuovere \"{{title}}\" e tutte le sue raccolte?",
       "confirmSkip": "Saltare \"{{title}}\" il {{date}}? Le altre raccolte restano invariate."
     },
+    "holiday": {
+      "kicker": "Calendario festivo",
+      "title": "Modifiche temporanee",
+      "add": "Aggiungi calendario festivo",
+      "edit": "Modifica calendario festivo",
+      "remove": "Rimuovi calendario festivo",
+      "defaultName": "Raccolte di Natale",
+      "hint": "Sospende le raccolte regolari tra due date, così puoi inserire quelle sostitutive. Poi riprende il calendario normale.",
+      "from": "Sospendi dal",
+      "to": "Sospendi fino al",
+      "pickups": "Raccolte in questo periodo",
+      "empty": "Ancora nessuna raccolta. In questo periodo non si raccoglie nulla finché non ne aggiungi una.",
+      "addPickup": "Aggiungi una raccolta",
+      "copyRegular": "Copia le date regolari",
+      "save": "Salva calendario festivo",
+      "paused": "Raccolte regolari sospese",
+      "confirmRemove": "Rimuovere \"{{title}}\" e le sue raccolte? Le raccolte regolari riprendono.",
+      "savedTitle": "Calendario festivo salvato",
+      "savedBody": "Le raccolte regolari sono sospese dal {{from}} al {{to}}."
+    },
     "next": {
       "kicker": "Prossima raccolta rifiuti",
       "callout": "Esporre il cassonetto"

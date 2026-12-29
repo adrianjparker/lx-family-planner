@@ -24962,6 +24962,58 @@ body:has(.modal-backdrop) .problem-report-launcher {
   font-size: 0.76rem;
 }
 
+.trash-add-dialog form > .trash-repeat-hint {
+  margin: 0 0 16px;
+}
+
+.trash-holiday-range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.trash-holiday-pickups {
+  display: grid;
+  gap: 8px;
+}
+
+.trash-holiday-pickup {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.trash-holiday-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 560px) {
+  .trash-holiday-range {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .trash-schedule > header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .trash-holiday-pickup {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+  }
+
+  .trash-holiday-pickup .form-select {
+    grid-column: 1 / -1;
+  }
+}
+
 .trash-skipped-dates {
   display: flex;
   flex-wrap: wrap;

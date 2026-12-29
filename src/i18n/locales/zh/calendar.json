@@ -223,6 +223,26 @@
       "confirmRemove": "移除“{{title}}”及其所有收运日期？",
       "confirmSkip": "跳过 {{date}} 的“{{title}}”？其他收运日期保持不变。"
     },
+    "holiday": {
+      "kicker": "节日安排",
+      "title": "临时调整",
+      "add": "添加节日安排",
+      "edit": "编辑节日安排",
+      "remove": "移除节日安排",
+      "defaultName": "圣诞节收运",
+      "hint": "在两个日期之间暂停定期收运，以便录入替代日期。之后恢复正常安排。",
+      "from": "暂停开始",
+      "to": "暂停结束",
+      "pickups": "此期间的收运",
+      "empty": "暂无收运。添加之前，此期间不会收运。",
+      "addPickup": "添加收运",
+      "copyRegular": "复制常规日期",
+      "save": "保存节日安排",
+      "paused": "定期收运已暂停",
+      "confirmRemove": "移除“{{title}}”及其收运日期？定期收运将恢复。",
+      "savedTitle": "节日安排已保存",
+      "savedBody": "定期收运从 {{from}} 暂停至 {{to}}。"
+    },
     "next": {
       "kicker": "下次垃圾收运",
       "callout": "把垃圾桶推出去"

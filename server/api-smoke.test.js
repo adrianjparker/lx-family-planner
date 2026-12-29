@@ -1120,6 +1120,46 @@ test('family flow stays isolated, authorized and internally consistent', async (
     new Date('2026-09-01T09:00:00').getTime()
   );
   assert.equal(await binNotifications(), beforeSkippedPickup + 1);
+  const binHolidayBody = {
+    title: 'Feiertage',
+    type: 'holiday-override',
+    household: 'familie',
+    date: '2026-09-14',
+    endDate: '2026-09-20',
+    pickups: [
+      { id: 'a', type: 'recycling', title: 'Blaue Ersatztonne', date: '2026-09-18' },
+      { id: 'b', type: 'rest', title: 'Ohne Datum', date: 'invalid' }
+    ]
+  };
+  await request('/api/resources/trashEvents', {
+    method: 'POST',
+    headers: authenticatedHeaders,
+    body: JSON.stringify({ ...binHolidayBody, endDate: '2026-09-01' })
+  }, 400);
+  const binHoliday = await request('/api/resources/trashEvents', {
+    method: 'POST',
+    headers: authenticatedHeaders,
+    body: JSON.stringify(binHolidayBody)
+  }, 201);
+  assert.equal(binHoliday.body.record.pickups.length, 1);
+  const beforePausedPickup = await binNotifications();
+  await app.locals.runEventReminderSweep(
+    new Date('2026-09-15T09:00:00').getTime()
+  );
+  assert.equal(await binNotifications(), beforePausedPickup);
+  await app.locals.runEventReminderSweep(
+    new Date('2026-09-17T09:00:00').getTime()
+  );
+  const holidayNotifications = await request('/api/notifications', {
+    headers: authenticatedHeaders
+  });
+  assert.ok(holidayNotifications.body.notifications.some(
+    notification => notification.title.includes('Morgen: Blaue Ersatztonne')
+  ));
+  await request(
+    `/api/resources/trashEvents/${binHoliday.body.record.id}`,
+    { method: 'DELETE', headers: authenticatedHeaders }
+  );
   await request(
     `/api/resources/trashEvents/${recurringBin.body.record.id}`,
     { method: 'DELETE', headers: authenticatedHeaders }

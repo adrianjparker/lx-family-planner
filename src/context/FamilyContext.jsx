@@ -45,6 +45,7 @@ import { birthdayEventsForMembers } from '../../shared/birthdays.js';
 import { expandCalendarEventSeries } from '../../shared/calendarRecurrence.js';
 import {
   expandTrashEvents,
+  trashEventIsOverride,
   trashEventIsSeries
 } from '../../shared/trashSchedule.js';
 import { shoppingItemIcon } from '../../shared/shoppingItemIcons.js';
@@ -417,6 +418,10 @@ export function FamilyProvider({ children }) {
   }, [resources.trashEvents]);
   const trashSeries = useMemo(
     () => resources.trashEvents.filter(trashEventIsSeries),
+    [resources.trashEvents]
+  );
+  const trashOverrides = useMemo(
+    () => resources.trashEvents.filter(trashEventIsOverride),
     [resources.trashEvents]
   );
 
@@ -3691,6 +3696,7 @@ export function FamilyProvider({ children }) {
     deleteDashboardLink,
     trashEvents: trashPickups,
     trashSeries,
+    trashOverrides,
     addTrashEvent,
     addTrashEvents,
     updateTrashEvent,

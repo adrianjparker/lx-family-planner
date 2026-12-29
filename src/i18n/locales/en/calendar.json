@@ -221,6 +221,26 @@
       "confirmRemove": "Remove \"{{title}}\" and all of its pickups?",
       "confirmSkip": "Skip \"{{title}}\" on {{date}}? Other pickups stay as they are."
     },
+    "holiday": {
+      "kicker": "Holiday schedule",
+      "title": "Temporary changes",
+      "add": "Add holiday schedule",
+      "edit": "Edit holiday schedule",
+      "remove": "Remove holiday schedule",
+      "defaultName": "Christmas collections",
+      "hint": "Pauses your regular collections between two dates, so you can enter the replacement pickups. The regular schedule carries on afterwards.",
+      "from": "Pause from",
+      "to": "Pause until",
+      "pickups": "Pickups during this period",
+      "empty": "No pickups yet. Nothing is collected in this period until you add one.",
+      "addPickup": "Add a pickup",
+      "copyRegular": "Copy in the regular dates",
+      "save": "Save holiday schedule",
+      "paused": "Regular collections paused",
+      "confirmRemove": "Remove \"{{title}}\" and its pickups? Your regular collections start again.",
+      "savedTitle": "Holiday schedule saved",
+      "savedBody": "Regular collections are paused from {{from}} to {{to}}."
+    },
     "next": {
       "kicker": "Next waste collection",
       "callout": "Put the bin out"

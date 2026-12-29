@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Bell,
   BellOff,
+  CalendarOff,
   CloudDownload,
   Link2,
   Pencil,
@@ -35,6 +36,7 @@ import {
 import { useViewportScrollLock } from '../../hooks/useViewportScrollLock';
 import EventReminderDialog from './EventReminderDialog';
 import EventReminderPicker from './EventReminderPicker';
+import BinHolidayDialog from './BinHolidayDialog';
 
 const TRASH_TYPES = [
   { id: 'rest', color: '#4b5563', icon: '🗑️' },
@@ -106,6 +108,7 @@ export default function TrashCalendarView() {
     showToast,
     trashEvents,
     trashSeries,
+    trashOverrides,
     addTrashEvent,
     addTrashEvents,
     updateTrashEvent,
@@ -130,6 +133,8 @@ export default function TrashCalendarView() {
   const [newRepeatWeeks, setNewRepeatWeeks] = useState(0);
   const [newExcludedDates, setNewExcludedDates] = useState([]);
   const [editingId, setEditingId] = useState('');
+  // null: closed, {}: new holiday schedule, record: edit an existing one
+  const [holidayDraft, setHolidayDraft] = useState(null);
   const [reminderEvent, setReminderEvent] = useState(null);
   const [isFeedOpen, setIsFeedOpen] = useState(false);
   const [feedBusy, setFeedBusy] = useState('');
@@ -162,6 +167,16 @@ export default function TrashCalendarView() {
     ),
     [activeHousehold, trashSeries]
   );
+  const householdOverrides = useMemo(() => {
+    const today = new Date().toISOString().split('T')[0];
+    return trashOverrides
+      .filter(item =>
+        (item.household || 'familie') === activeHousehold &&
+        [item.endDate, ...(item.pickups || []).map(pickup => pickup.date)]
+          .some(date => date >= today)
+      )
+      .sort((left, right) => left.date.localeCompare(right.date));
+  }, [activeHousehold, trashOverrides]);
   const repeatWeekOptions = [
     ...new Set([...TRASH_REPEAT_WEEKS, newRepeatWeeks].filter(Boolean))
   ].sort((left, right) => left - right);
@@ -197,8 +212,40 @@ export default function TrashCalendarView() {
     await deleteTrashEvent(series.id);
   };
 
+  const saveHoliday = async values => {
+    const result = holidayDraft.id
+      ? await updateTrashEvent(holidayDraft.id, values)
+      : await addTrashEvent({ id: `trsh-${Date.now()}`, ...values });
+    if (result) {
+      showToast(
+        t('trash.holiday.savedTitle'),
+        t('trash.holiday.savedBody', {
+          from: formatDate(localTrashDate(values.date)),
+          to: formatDate(localTrashDate(values.endDate))
+        }),
+        'success'
+      );
+    }
+    return result;
+  };
+
+  const removeHoliday = async override => {
+    if (!window.confirm(t('trash.holiday.confirmRemove', { title: override.title }))) {
+      return;
+    }
+    await deleteTrashEvent(override.id);
+  };
+
   // Removing one pickup of a regular collection only skips that date.
   const removePickup = async pickup => {
+    if (pickup.overrideId) {
+      const override = trashOverrides.find(item => item.id === pickup.overrideId);
+      if (!override) return;
+      await updateTrashEvent(override.id, {
+        pickups: override.pickups.filter(entry => entry.id !== pickup.overridePickupId)
+      });
+      return;
+    }
     if (!pickup.seriesId) {
       await deleteTrashEvent(pickup.id);
       return;
@@ -314,7 +361,8 @@ export default function TrashCalendarView() {
   };
 
   const saveTrashReminders = async (event, reminders) => {
-    const result = await updateTrashEvent(event.id, { reminders });
+    // Pickups of a holiday schedule share the reminders of that schedule.
+    const result = await updateTrashEvent(event.overrideId || event.id, { reminders });
     if (result) {
       showToast(
         reminders.length
@@ -461,6 +509,73 @@ export default function TrashCalendarView() {
               );
             })}
           </div>
+        </section>
+      ) : null}
+
+      {householdSeries.length || householdOverrides.length ? (
+        <section className="card trash-schedule">
+          <header>
+            <div>
+              <span>{t('trash.holiday.kicker')}</span>
+              <h3>{t('trash.holiday.title')}</h3>
+            </div>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => setHolidayDraft({})}
+            >
+              <CalendarOff size={16} /> {t('trash.holiday.add')}
+            </button>
+          </header>
+          {householdOverrides.length ? (
+            <div className="trash-schedule-list">
+              {householdOverrides.map(override => (
+                <article
+                  key={override.id}
+                  className="trash-schedule-row"
+                  style={{ '--trash-color': '#b45309' }}
+                >
+                  <span className="trash-schedule-icon">🎄</span>
+                  <div className="trash-schedule-copy">
+                    <strong>{override.title}</strong>
+                    <span>
+                      {[override.date, override.endDate]
+                        .map(date => formatDate(localTrashDate(date), {
+                          day: 'numeric', month: 'short', year: 'numeric'
+                        }))
+                        .join(' – ')}
+                    </span>
+                    <span>
+                      {t('trash.holiday.paused')} ·{' '}
+                      {t('trash.feed.pickupCount', { count: override.pickups?.length || 0 })}
+                    </span>
+                  </div>
+                  <div className="trash-schedule-row-actions">
+                    <button
+                      type="button"
+                      className="icon-circle-btn"
+                      onClick={() => setHolidayDraft(override)}
+                      title={t('trash.holiday.edit')}
+                      aria-label={t('trash.series.editAria', { title: override.title })}
+                    >
+                      <Pencil size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-circle-btn trash-delete-button"
+                      onClick={() => void removeHoliday(override)}
+                      title={t('trash.holiday.remove')}
+                      aria-label={t('trash.schedule.removeAria', { title: override.title })}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="trash-repeat-hint">{t('trash.holiday.hint')}</p>
+          )}
         </section>
       ) : null}
 
@@ -895,6 +1010,17 @@ export default function TrashCalendarView() {
           document.body
         )
         : null}
+
+      {holidayDraft ? (
+        <BinHolidayDialog
+          override={holidayDraft.id ? holidayDraft : null}
+          series={householdSeries}
+          types={TRASH_TYPES}
+          defaultDate={new Date().toISOString().split('T')[0]}
+          onClose={() => setHolidayDraft(null)}
+          onSave={saveHoliday}
+        />
+      ) : null}
 
       <EventReminderDialog
         event={reminderEvent}

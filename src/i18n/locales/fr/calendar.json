@@ -210,6 +210,26 @@
       "confirmRemove": "Supprimer « {{title}} » et toutes ses collectes ?",
       "confirmSkip": "Ignorer « {{title}} » le {{date}} ? Les autres collectes restent inchangées."
     },
+    "holiday": {
+      "kicker": "Planning des fêtes",
+      "title": "Changements temporaires",
+      "add": "Ajouter un planning de fêtes",
+      "edit": "Modifier le planning de fêtes",
+      "remove": "Supprimer le planning de fêtes",
+      "defaultName": "Collectes de Noël",
+      "hint": "Suspend les collectes régulières entre deux dates pour saisir les collectes de remplacement. Le planning habituel reprend ensuite.",
+      "from": "Suspendre du",
+      "to": "Suspendre jusqu'au",
+      "pickups": "Collectes pendant cette période",
+      "empty": "Aucune collecte. Rien n'est collecté pendant cette période tant que vous n'en ajoutez pas.",
+      "addPickup": "Ajouter une collecte",
+      "copyRegular": "Reprendre les dates habituelles",
+      "save": "Enregistrer le planning",
+      "paused": "Collectes régulières suspendues",
+      "confirmRemove": "Supprimer « {{title}} » et ses collectes ? Les collectes régulières reprennent.",
+      "savedTitle": "Planning de fêtes enregistré",
+      "savedBody": "Les collectes régulières sont suspendues du {{from}} au {{to}}."
+    },
     "next": {
       "kicker": "Prochaine collecte des déchets",
       "callout": "Sortir la poubelle"

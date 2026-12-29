@@ -210,6 +210,26 @@
       "confirmRemove": "Usunąć \"{{title}}\" i wszystkie odbiory?",
       "confirmSkip": "Pominąć \"{{title}}\" dnia {{date}}? Pozostałe odbiory się nie zmienią."
     },
+    "holiday": {
+      "kicker": "Harmonogram świąteczny",
+      "title": "Zmiany tymczasowe",
+      "add": "Dodaj harmonogram świąteczny",
+      "edit": "Edytuj harmonogram świąteczny",
+      "remove": "Usuń harmonogram świąteczny",
+      "defaultName": "Odbiory świąteczne",
+      "hint": "Wstrzymuje regularne odbiory między dwiema datami, aby można było wpisać terminy zastępcze. Potem wraca zwykły harmonogram.",
+      "from": "Wstrzymaj od",
+      "to": "Wstrzymaj do",
+      "pickups": "Odbiory w tym okresie",
+      "empty": "Brak odbiorów. W tym okresie nic nie zostanie odebrane, dopóki czegoś nie dodasz.",
+      "addPickup": "Dodaj odbiór",
+      "copyRegular": "Skopiuj zwykłe terminy",
+      "save": "Zapisz harmonogram",
+      "paused": "Regularne odbiory wstrzymane",
+      "confirmRemove": "Usunąć \"{{title}}\" i jego odbiory? Regularne odbiory zostaną wznowione.",
+      "savedTitle": "Harmonogram świąteczny zapisany",
+      "savedBody": "Regularne odbiory są wstrzymane od {{from}} do {{to}}."
+    },
     "next": {
       "kicker": "Następny odbiór śmieci",
       "callout": "Wystaw pojemnik"

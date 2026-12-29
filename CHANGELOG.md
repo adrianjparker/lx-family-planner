@@ -7,6 +7,7 @@ German version: [CHANGELOG.de.md](CHANGELOG.de.md)
 ## [Unreleased]
 
 - Add regular bin collections: each bin can have its own weekly rhythm, single dates can be skipped and restored, and reminders apply to every pickup. Recycling and food waste are available as separate bin types.
+- Add holiday schedules for bins: pause every regular collection between two dates, for example over Christmas, and enter the replacement pickups by hand. The regular rhythm continues afterwards.
 
 ## [1.22.2] — 2026-11-05
 

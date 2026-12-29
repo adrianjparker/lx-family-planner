@@ -7,6 +7,7 @@ import {
   trashGroupIcons,
   trashGroupTitle,
   trashRecurrenceForWeeks,
+  TRASH_OVERRIDE_TYPE,
   trashRepeatWeeks
 } from '../shared/trashSchedule.js';
 
@@ -76,4 +77,40 @@ test('repeat weeks survive storing and reopening a collection', () => {
   for (const weeks of [0, 1, 2, 3, 4, 6, 8]) {
     assert.equal(trashRepeatWeeks(trashRecurrenceForWeeks(weeks)), weeks);
   }
+});
+
+test('a holiday schedule replaces regular pickups and keeps the rhythm afterwards', () => {
+  const range = { rangeStart: '2026-12-15', rangeEnd: '2027-01-19' };
+  const bins = [
+    { id: 'black', type: 'rest', date: '2026-12-15', ...trashRecurrenceForWeeks(2) },
+    { id: 'green', type: 'food', date: '2026-12-15', ...trashRecurrenceForWeeks(1) },
+    {
+      id: 'other-home', type: 'rest', household: 'oma_opa',
+      date: '2026-12-29', ...trashRecurrenceForWeeks(4)
+    },
+    { id: 'single', type: 'rest', date: '2026-12-30' }
+  ];
+  const holiday = {
+    id: 'xmas',
+    type: TRASH_OVERRIDE_TYPE,
+    date: '2026-12-22',
+    endDate: '2027-01-05',
+    reminders: [720],
+    pickups: [{ id: 'a', type: 'food', title: 'Food', date: '2026-12-24' }]
+  };
+  const pickups = expandTrashEvents([...bins, holiday], range);
+  const datesFor = id =>
+    pickups.filter(pickup => pickup.id === id).map(pickup => pickup.date);
+  assert.deepEqual(datesFor('black'), ['2026-12-15', '2027-01-12']);
+  assert.deepEqual(datesFor('green'), ['2026-12-15', '2027-01-12', '2027-01-19']);
+  assert.deepEqual(datesFor('other-home'), ['2026-12-29']);
+  assert.deepEqual(datesFor('single'), ['2026-12-30']);
+  const manual = pickups.filter(pickup => pickup.overrideId === 'xmas');
+  assert.deepEqual(manual.map(({ date, reminders }) => [date, reminders]), [
+    ['2026-12-24', [720]]
+  ]);
+  assert.equal(pickups.some(pickup => pickup.type === TRASH_OVERRIDE_TYPE), false);
+  assert.ok(expandTrashEvents(bins, range).some(pickup =>
+    pickup.id === 'black' && pickup.date === '2026-12-29'
+  ));
 });

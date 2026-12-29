@@ -5,6 +5,7 @@ Alle wichtigen Änderungen am LX Family Planner werden hier festgehalten.
 ## [Unveröffentlicht]
 
 - Regelmäßige Müllabfuhr: Jede Tonne kann einen eigenen Wochenrhythmus haben, einzelne Termine lassen sich auslassen und wiederherstellen, und Erinnerungen gelten für jede Abholung. Recycling und Speisereste stehen als eigene Müllarten bereit.
+- Feiertagsplan für die Tonnen: Alle regelmäßigen Abholungen lassen sich zwischen zwei Daten pausieren, etwa über Weihnachten, und durch eigene Termine ersetzen. Danach läuft der normale Rhythmus weiter.
 
 ## [1.22.2] – 2026-11-05
 

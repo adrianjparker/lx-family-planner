@@ -44,7 +44,9 @@ import {
 } from '../shared/calendarRecurrence.js';
 import {
   expandTrashEvents,
-  normalizeExcludedDates
+  normalizeExcludedDates,
+  normalizeOverridePickups,
+  trashEventIsOverride
 } from '../shared/trashSchedule.js';
 import {
   DEFAULT_GOTIFY_RULES,
@@ -4647,9 +4649,19 @@ function sanitizeTrashEvent(value, existing = null) {
     error.statusCode = 400;
     throw error;
   }
+  const isOverride = trashEventIsOverride(input);
+  const endDate = isOverride ? cleanDate(input.endDate, '') : '';
+  if (isOverride && (!endDate || endDate < date)) {
+    const error = new Error(translate('errors.eventEndInvalid'));
+    error.statusCode = 400;
+    throw error;
+  }
   return {
     ...(existing || {}),
     ...input,
+    ...(isOverride
+      ? { endDate, pickups: normalizeOverridePickups(input.pickups) }
+      : {}),
     title: requireText(input.title, translate('fields.trashLabel'), 240),
     date,
     type: cleanText(input.type, 'rest', 40),
@@ -4657,7 +4669,7 @@ function sanitizeTrashEvent(value, existing = null) {
     reminders: Object.hasOwn(input, 'reminders')
       ? normalizeTrashReminders(input.reminders)
       : normalizeTrashReminders(existing?.reminders),
-    ...normalizeCalendarRecurrence(input),
+    ...normalizeCalendarRecurrence(isOverride ? {} : input),
     excludedDates: normalizeExcludedDates(input.excludedDates)
   };
 }

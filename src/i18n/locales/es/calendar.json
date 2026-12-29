@@ -210,6 +210,26 @@
       "confirmRemove": "¿Eliminar \"{{title}}\" y todas sus recogidas?",
       "confirmSkip": "¿Omitir \"{{title}}\" el {{date}}? Las demás recogidas no cambian."
     },
+    "holiday": {
+      "kicker": "Calendario festivo",
+      "title": "Cambios temporales",
+      "add": "Añadir calendario festivo",
+      "edit": "Editar calendario festivo",
+      "remove": "Eliminar calendario festivo",
+      "defaultName": "Recogidas de Navidad",
+      "hint": "Pausa las recogidas periódicas entre dos fechas para que puedas añadir las de sustitución. Después continúa el calendario habitual.",
+      "from": "Pausar desde",
+      "to": "Pausar hasta",
+      "pickups": "Recogidas en este periodo",
+      "empty": "Aún no hay recogidas. No se recoge nada en este periodo hasta que añadas una.",
+      "addPickup": "Añadir una recogida",
+      "copyRegular": "Copiar las fechas habituales",
+      "save": "Guardar calendario festivo",
+      "paused": "Recogidas periódicas en pausa",
+      "confirmRemove": "¿Eliminar \"{{title}}\" y sus recogidas? Se reanudan las recogidas periódicas.",
+      "savedTitle": "Calendario festivo guardado",
+      "savedBody": "Las recogidas periódicas están en pausa del {{from}} al {{to}}."
+    },
     "next": {
       "kicker": "Próxima recogida de basura",
       "callout": "Saca el contenedor"

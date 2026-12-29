@@ -221,6 +221,26 @@
       "confirmRemove": "\"{{title}}\" und alle zugehörigen Abholtermine entfernen?",
       "confirmSkip": "\"{{title}}\" am {{date}} auslassen? Alle anderen Termine bleiben erhalten."
     },
+    "holiday": {
+      "kicker": "Feiertagsplan",
+      "title": "Vorübergehende Änderungen",
+      "add": "Feiertagsplan hinzufügen",
+      "edit": "Feiertagsplan bearbeiten",
+      "remove": "Feiertagsplan entfernen",
+      "defaultName": "Abholung an Weihnachten",
+      "hint": "Pausiert die regelmäßige Abholung zwischen zwei Daten, damit ihr die Ersatztermine eintragen könnt. Danach läuft der normale Plan weiter.",
+      "from": "Pause ab",
+      "to": "Pause bis",
+      "pickups": "Abholungen in diesem Zeitraum",
+      "empty": "Noch keine Abholungen. In diesem Zeitraum wird nichts abgeholt, bis ihr etwas eintragt.",
+      "addPickup": "Abholung hinzufügen",
+      "copyRegular": "Reguläre Termine übernehmen",
+      "save": "Feiertagsplan speichern",
+      "paused": "Regelmäßige Abholung pausiert",
+      "confirmRemove": "\"{{title}}\" samt Abholterminen entfernen? Die regelmäßige Abholung läuft dann wieder.",
+      "savedTitle": "Feiertagsplan gespeichert",
+      "savedBody": "Die regelmäßige Abholung pausiert vom {{from}} bis {{to}}."
+    },
     "next": {
       "kicker": "Nächste Müllabfuhr",
       "callout": "Tonne rausstellen"

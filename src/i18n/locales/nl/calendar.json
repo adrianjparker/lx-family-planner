@@ -210,6 +210,26 @@
       "confirmRemove": "\"{{title}}\" en alle ophaaldagen verwijderen?",
       "confirmSkip": "\"{{title}}\" op {{date}} overslaan? Andere ophaaldagen blijven staan."
     },
+    "holiday": {
+      "kicker": "Feestdagenschema",
+      "title": "Tijdelijke wijzigingen",
+      "add": "Feestdagenschema toevoegen",
+      "edit": "Feestdagenschema bewerken",
+      "remove": "Feestdagenschema verwijderen",
+      "defaultName": "Ophaaldagen rond Kerst",
+      "hint": "Pauzeert de vaste ophaaldagen tussen twee datums, zodat je de vervangende dagen kunt invoeren. Daarna gaat het gewone schema verder.",
+      "from": "Pauzeren vanaf",
+      "to": "Pauzeren tot en met",
+      "pickups": "Ophaaldagen in deze periode",
+      "empty": "Nog geen ophaaldagen. In deze periode wordt niets opgehaald totdat je er een toevoegt.",
+      "addPickup": "Ophaaldag toevoegen",
+      "copyRegular": "Gewone datums overnemen",
+      "save": "Feestdagenschema opslaan",
+      "paused": "Vaste ophaaldagen gepauzeerd",
+      "confirmRemove": "\"{{title}}\" en de ophaaldagen verwijderen? De vaste ophaaldagen gaan dan weer door.",
+      "savedTitle": "Feestdagenschema opgeslagen",
+      "savedBody": "De vaste ophaaldagen zijn gepauzeerd van {{from}} tot en met {{to}}."
+    },
     "next": {
       "kicker": "Volgende afvalinzameling",
       "callout": "Zet de container buiten"
