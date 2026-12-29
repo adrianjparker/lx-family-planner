@@ -165,6 +165,8 @@
   "trash": {
     "types": {
       "rest": "一般垃圾（黑桶）",
+      "recycling": "可回收物（蓝桶）",
+      "food": "厨余垃圾（绿桶）",
       "papier": "纸张（蓝桶）",
       "bio": "有机垃圾（棕桶/绿桶）",
       "gelb": "黄袋/可回收物"
@@ -192,6 +194,34 @@
       "confirmRemove": "删除“{{name}}”及其读取的所有收运日期吗？",
       "pickupCount_one": "{{count}}次收运",
       "pickupCount_other": "{{count}}次收运"
+    },
+    "repeat": {
+      "label": "重复",
+      "startLabel": "首次收运日期",
+      "startHint": "选择该垃圾桶的任一收运日，后续日期将据此计算。",
+      "skippedLabel": "已跳过的日期（点按恢复）",
+      "restoreAria": "恢复 {{date}}",
+      "options": {
+        "once": "仅一次",
+        "w1": "每周",
+        "w2": "每 2 周",
+        "w3": "每 3 周",
+        "w4": "每 4 周",
+        "w6": "每 6 周",
+        "w8": "每 8 周",
+        "other": "每 {{weeks}} 周"
+      }
+    },
+    "series": {
+      "kicker": "定期收运",
+      "title": "您的垃圾桶",
+      "edit": "编辑收运",
+      "editAria": "编辑 {{title}}",
+      "remove": "移除收运",
+      "removeAria": "移除 {{title}} 的所有收运",
+      "skip": "跳过此日期",
+      "confirmRemove": "移除“{{title}}”及其所有收运日期？",
+      "confirmSkip": "跳过 {{date}} 的“{{title}}”？其他收运日期保持不变。"
     },
     "next": {
       "kicker": "下次垃圾收运",
@@ -222,6 +252,9 @@
       "importSuccessTitle": "垃圾收运日历已导入",
       "importSuccessBody_one": "已导入{{count}}个收运日期，默认提前一天提醒。",
       "importSuccessBody_other": "已导入{{count}}个收运日期，默认提前一天提醒。",
+      "skippedTitle": "已跳过收运",
+      "skippedBody": "已跳过 {{date}} 的 {{title}}。",
+      "seriesSavedBody": "{{frequency}}，从 {{date}} 开始。",
       "addedTitle": "收运已保存",
       "addedBody": "{{date}}的收运已保存。",
       "reminderSavedTitle": "提醒已保存",

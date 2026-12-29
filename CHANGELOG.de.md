@@ -4,6 +4,8 @@ Alle wichtigen Änderungen am LX Family Planner werden hier festgehalten.
 
 ## [Unveröffentlicht]
 
+- Regelmäßige Müllabfuhr: Jede Tonne kann einen eigenen Wochenrhythmus haben, einzelne Termine lassen sich auslassen und wiederherstellen, und Erinnerungen gelten für jede Abholung. Recycling und Speisereste stehen als eigene Müllarten bereit.
+
 ## [1.22.2] – 2026-11-05
 
 - Volltextsuche im Kalender über Titel, Ort und Notizen. Mehrere Suchbegriffe werden gemeinsam berücksichtigt; passende vergangene Termine bleiben auffindbar, ohne die normale Kalenderansicht zu verändern.

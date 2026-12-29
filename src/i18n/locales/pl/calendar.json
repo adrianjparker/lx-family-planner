@@ -182,6 +182,34 @@
       "pickupCount_one": "{{count}} odbiór",
       "pickupCount_other": "{{count}} odbiory(ów)"
     },
+    "repeat": {
+      "label": "Powtarzanie",
+      "startLabel": "Pierwsza data odbioru",
+      "startHint": "Wybierz dowolny dzień odbioru tego pojemnika. Kolejne terminy zostaną obliczone na jego podstawie.",
+      "skippedLabel": "Pominięte terminy (dotknij, aby przywrócić)",
+      "restoreAria": "Przywróć {{date}}",
+      "options": {
+        "once": "Tylko raz",
+        "w1": "Co tydzień",
+        "w2": "Co 2 tygodnie",
+        "w3": "Co 3 tygodnie",
+        "w4": "Co 4 tygodnie",
+        "w6": "Co 6 tygodni",
+        "w8": "Co 8 tygodni",
+        "other": "Co {{weeks}} tyg."
+      }
+    },
+    "series": {
+      "kicker": "Regularne odbiory",
+      "title": "Wasze pojemniki",
+      "edit": "Edytuj odbiór",
+      "editAria": "Edytuj: {{title}}",
+      "remove": "Usuń odbiór",
+      "removeAria": "Usuń wszystkie odbiory: {{title}}",
+      "skip": "Pomiń ten termin",
+      "confirmRemove": "Usunąć \"{{title}}\" i wszystkie odbiory?",
+      "confirmSkip": "Pominąć \"{{title}}\" dnia {{date}}? Pozostałe odbiory się nie zmienią."
+    },
     "next": {
       "kicker": "Następny odbiór śmieci",
       "callout": "Wystaw pojemnik"
@@ -207,6 +235,8 @@
     },
     "types": {
       "rest": "Odpady zmieszane (czarny pojemnik)",
+      "recycling": "Recykling (niebieski pojemnik)",
+      "food": "Odpady spożywcze (zielony pojemnik)",
       "papier": "Papier (niebieski pojemnik)",
       "bio": "Odpady bio (brązowy/zielony pojemnik)",
       "gelb": "Żółty worek / surowce wtórne"
@@ -217,6 +247,9 @@
       "importSuccessTitle": "Kalendarz śmieci zaimportowany",
       "importSuccessBody_one": "Zaimportowano {{count}} termin odbioru, który domyślnie przypomina dzień wcześniej.",
       "importSuccessBody_other": "Zaimportowano {{count}} terminy(ów) odbioru, które domyślnie przypominają dzień wcześniej.",
+      "skippedTitle": "Odbiór pominięty",
+      "skippedBody": "Pominięto {{title}} dnia {{date}}.",
+      "seriesSavedBody": "{{frequency}}, od {{date}}.",
       "addedTitle": "Odbiór zapisany",
       "addedBody": "Odbiór w dniu {{date}} został zapisany.",
       "reminderSavedTitle": "Przypomnienie zapisane",

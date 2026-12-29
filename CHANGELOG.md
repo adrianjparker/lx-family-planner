@@ -6,6 +6,8 @@ German version: [CHANGELOG.de.md](CHANGELOG.de.md)
 
 ## [Unreleased]
 
+- Add regular bin collections: each bin can have its own weekly rhythm, single dates can be skipped and restored, and reminders apply to every pickup. Recycling and food waste are available as separate bin types.
+
 ## [1.22.2] — 2026-11-05
 
 - Add full-text calendar search across event titles, locations and notes. Multiple terms are combined, and past matching events stay discoverable without changing the normal calendar view.

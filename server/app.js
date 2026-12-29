@@ -43,6 +43,10 @@ import {
   normalizeCalendarRecurrence
 } from '../shared/calendarRecurrence.js';
 import {
+  expandTrashEvents,
+  normalizeExcludedDates
+} from '../shared/trashSchedule.js';
+import {
   DEFAULT_GOTIFY_RULES,
   DEFAULT_WEB_PUSH_PREFERENCES
 } from '../shared/notificationEvents.js';
@@ -4652,7 +4656,9 @@ function sanitizeTrashEvent(value, existing = null) {
     household: cleanText(input.household, 'familie', 100),
     reminders: Object.hasOwn(input, 'reminders')
       ? normalizeTrashReminders(input.reminders)
-      : normalizeTrashReminders(existing?.reminders)
+      : normalizeTrashReminders(existing?.reminders),
+    ...normalizeCalendarRecurrence(input),
+    excludedDates: normalizeExcludedDates(input.excludedDates)
   };
 }
 
@@ -5557,7 +5563,14 @@ export function createApp() {
             tagPrefix: 'event-reminder',
             publishReason: 'event-reminder'
           })),
-          ...(resources.trashEvents || []).map(record => {
+          ...expandTrashEvents(resources.trashEvents, {
+            rangeStart: new Date(now - 2 * 86_400_000)
+              .toISOString()
+              .slice(0, 10),
+            rangeEnd: new Date(now + 8 * 86_400_000)
+              .toISOString()
+              .slice(0, 10)
+          }).map(record => {
             const event = trashReminderEvent(record);
             return {
               event,

@@ -24949,6 +24949,25 @@ body:has(.modal-backdrop) .problem-report-launcher {
   font-size: 0.8rem;
 }
 
+.trash-schedule-copy > .trash-series-rhythm {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.trash-repeat-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+
+.trash-skipped-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .trash-reminder-summary {
   display: inline-flex;
   align-items: center;

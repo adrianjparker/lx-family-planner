@@ -182,6 +182,34 @@
       "pickupCount_one": "{{count}} collecte",
       "pickupCount_other": "{{count}} collectes"
     },
+    "repeat": {
+      "label": "Répétition",
+      "startLabel": "Première date de collecte",
+      "startHint": "Choisissez un jour de collecte de ce bac. Les suivants en sont déduits.",
+      "skippedLabel": "Dates ignorées (toucher pour rétablir)",
+      "restoreAria": "Rétablir le {{date}}",
+      "options": {
+        "once": "Une seule fois",
+        "w1": "Chaque semaine",
+        "w2": "Toutes les 2 semaines",
+        "w3": "Toutes les 3 semaines",
+        "w4": "Toutes les 4 semaines",
+        "w6": "Toutes les 6 semaines",
+        "w8": "Toutes les 8 semaines",
+        "other": "Toutes les {{weeks}} semaines"
+      }
+    },
+    "series": {
+      "kicker": "Collectes régulières",
+      "title": "Vos poubelles",
+      "edit": "Modifier la collecte",
+      "editAria": "Modifier {{title}}",
+      "remove": "Supprimer la collecte",
+      "removeAria": "Supprimer toutes les collectes pour {{title}}",
+      "skip": "Ignorer cette date",
+      "confirmRemove": "Supprimer « {{title}} » et toutes ses collectes ?",
+      "confirmSkip": "Ignorer « {{title}} » le {{date}} ? Les autres collectes restent inchangées."
+    },
     "next": {
       "kicker": "Prochaine collecte des déchets",
       "callout": "Sortir la poubelle"
@@ -207,6 +235,8 @@
     },
     "types": {
       "rest": "Ordures ménagères (poubelle noire)",
+      "recycling": "Recyclage (poubelle bleue)",
+      "food": "Déchets alimentaires (poubelle verte)",
       "papier": "Papier (poubelle bleue)",
       "bio": "Déchets organiques (poubelle brune/verte)",
       "gelb": "Sac jaune / recyclables"
@@ -217,6 +247,9 @@
       "importSuccessTitle": "Calendrier des déchets importé",
       "importSuccessBody_one": "{{count}} date de collecte a été importée et vous rappelle la veille par défaut.",
       "importSuccessBody_other": "{{count}} dates de collecte ont été importées et vous rappellent la veille par défaut.",
+      "skippedTitle": "Collecte ignorée",
+      "skippedBody": "{{title}} le {{date}} a été ignorée.",
+      "seriesSavedBody": "{{frequency}}, à partir du {{date}}.",
       "addedTitle": "Collecte enregistrée",
       "addedBody": "La collecte du {{date}} a été enregistrée.",
       "reminderSavedTitle": "Rappel enregistré",

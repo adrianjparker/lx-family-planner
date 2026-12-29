@@ -182,6 +182,34 @@
       "pickupCount_one": "{{count}} raccolta",
       "pickupCount_other": "{{count}} raccolte"
     },
+    "repeat": {
+      "label": "Si ripete",
+      "startLabel": "Prima data di raccolta",
+      "startHint": "Scegli un giorno di raccolta di questo cassonetto. Le date successive vengono calcolate da qui.",
+      "skippedLabel": "Date saltate (tocca per ripristinare)",
+      "restoreAria": "Ripristina {{date}}",
+      "options": {
+        "once": "Una sola volta",
+        "w1": "Ogni settimana",
+        "w2": "Ogni 2 settimane",
+        "w3": "Ogni 3 settimane",
+        "w4": "Ogni 4 settimane",
+        "w6": "Ogni 6 settimane",
+        "w8": "Ogni 8 settimane",
+        "other": "Ogni {{weeks}} settimane"
+      }
+    },
+    "series": {
+      "kicker": "Raccolte regolari",
+      "title": "I tuoi cassonetti",
+      "edit": "Modifica raccolta",
+      "editAria": "Modifica {{title}}",
+      "remove": "Rimuovi raccolta",
+      "removeAria": "Rimuovi tutte le raccolte per {{title}}",
+      "skip": "Salta questa data",
+      "confirmRemove": "Rimuovere \"{{title}}\" e tutte le sue raccolte?",
+      "confirmSkip": "Saltare \"{{title}}\" il {{date}}? Le altre raccolte restano invariate."
+    },
     "next": {
       "kicker": "Prossima raccolta rifiuti",
       "callout": "Esporre il cassonetto"
@@ -207,6 +235,8 @@
     },
     "types": {
       "rest": "Rifiuti indifferenziati (cassonetto nero)",
+      "recycling": "Riciclabili (cassonetto blu)",
+      "food": "Scarti alimentari (cassonetto verde)",
       "papier": "Carta (cassonetto blu)",
       "bio": "Rifiuti organici (cassonetto marrone/verde)",
       "gelb": "Sacco giallo / raccoglibile"
@@ -217,6 +247,9 @@
       "importSuccessTitle": "Calendario rifiuti importato",
       "importSuccessBody_one": "{{count}} data di raccolta è stata importata e ti ricorda un giorno prima in modo predefinito.",
       "importSuccessBody_other": "{{count}} date di raccolta sono state importate e ti ricordano un giorno prima in modo predefinito.",
+      "skippedTitle": "Raccolta saltata",
+      "skippedBody": "{{title}} del {{date}} è stata saltata.",
+      "seriesSavedBody": "{{frequency}}, dal {{date}}.",
       "addedTitle": "Raccolta salvata",
       "addedBody": "La raccolta del {{date}} è stata salvata.",
       "reminderSavedTitle": "Promemoria salvato",

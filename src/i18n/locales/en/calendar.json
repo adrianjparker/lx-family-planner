@@ -193,6 +193,34 @@
       "pickupCount_one": "{{count}} pickup",
       "pickupCount_other": "{{count}} pickups"
     },
+    "repeat": {
+      "label": "Repeats",
+      "startLabel": "First pickup date",
+      "startHint": "Pick any date this bin is collected. Later pickups are worked out from it.",
+      "skippedLabel": "Skipped dates (tap to restore)",
+      "restoreAria": "Restore {{date}}",
+      "options": {
+        "once": "Once only",
+        "w1": "Every week",
+        "w2": "Every 2 weeks",
+        "w3": "Every 3 weeks",
+        "w4": "Every 4 weeks",
+        "w6": "Every 6 weeks",
+        "w8": "Every 8 weeks",
+        "other": "Every {{weeks}} weeks"
+      }
+    },
+    "series": {
+      "kicker": "Regular collections",
+      "title": "Your bins",
+      "edit": "Edit collection",
+      "editAria": "Edit {{title}}",
+      "remove": "Remove collection",
+      "removeAria": "Remove all pickups for {{title}}",
+      "skip": "Skip this date",
+      "confirmRemove": "Remove \"{{title}}\" and all of its pickups?",
+      "confirmSkip": "Skip \"{{title}}\" on {{date}}? Other pickups stay as they are."
+    },
     "next": {
       "kicker": "Next waste collection",
       "callout": "Put the bin out"
@@ -218,6 +246,8 @@
     },
     "types": {
       "rest": "General waste (black bin)",
+      "recycling": "Recycling (blue bin)",
+      "food": "Food waste (green bin)",
       "papier": "Paper (blue bin)",
       "bio": "Organic waste (brown/green bin)",
       "gelb": "Yellow bag / recyclables"
@@ -228,6 +258,9 @@
       "importSuccessTitle": "Waste calendar imported",
       "importSuccessBody_one": "{{count}} pickup date was imported and reminds you one day ahead by default.",
       "importSuccessBody_other": "{{count}} pickup dates were imported and remind you one day ahead by default.",
+      "skippedTitle": "Pickup skipped",
+      "skippedBody": "{{title}} on {{date}} was skipped.",
+      "seriesSavedBody": "{{frequency}}, starting {{date}}.",
       "addedTitle": "Pickup saved",
       "addedBody": "The pickup on {{date}} has been saved.",
       "reminderSavedTitle": "Reminder saved",

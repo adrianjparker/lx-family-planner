@@ -43,6 +43,10 @@ import { formatDateTime } from '../utils/formatting';
 import { mealBelongsToWeek, weekStartFor } from '../utils/mealPlanWeek.js';
 import { birthdayEventsForMembers } from '../../shared/birthdays.js';
 import { expandCalendarEventSeries } from '../../shared/calendarRecurrence.js';
+import {
+  expandTrashEvents,
+  trashEventIsSeries
+} from '../../shared/trashSchedule.js';
 import { shoppingItemIcon } from '../../shared/shoppingItemIcons.js';
 import {
   DEFAULT_PUBLIC_ACCESS,
@@ -403,6 +407,17 @@ export function FamilyProvider({ children }) {
       ];
     },
     [members, resources.events]
+  );
+  const trashPickups = useMemo(() => {
+    const day = 86_400_000;
+    return expandTrashEvents(resources.trashEvents, {
+      rangeStart: new Date(Date.now() - 7 * day).toISOString().slice(0, 10),
+      rangeEnd: new Date(Date.now() + 90 * day).toISOString().slice(0, 10)
+    });
+  }, [resources.trashEvents]);
+  const trashSeries = useMemo(
+    () => resources.trashEvents.filter(trashEventIsSeries),
+    [resources.trashEvents]
   );
 
   const refreshWebPushStatus = useCallback(async ({ silent = false } = {}) => {
@@ -3674,7 +3689,8 @@ export function FamilyProvider({ children }) {
     dashboardLinks: resources.dashboardLinks,
     addDashboardLink,
     deleteDashboardLink,
-    trashEvents: resources.trashEvents,
+    trashEvents: trashPickups,
+    trashSeries,
     addTrashEvent,
     addTrashEvents,
     updateTrashEvent,

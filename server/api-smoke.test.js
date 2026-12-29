@@ -1077,6 +1077,54 @@ test('family flow stays isolated, authorized and internally consistent', async (
   );
   assert.deepEqual(disabledTrashReminder.body.record.reminders, []);
 
+  const recurringBin = await request(
+    '/api/resources/trashEvents',
+    {
+      method: 'POST',
+      headers: authenticatedHeaders,
+      body: JSON.stringify({
+        title: 'Blaue Tonne',
+        date: '2026-08-05',
+        type: 'recycling',
+        household: 'familie',
+        recurrenceRule: 'custom',
+        recurrenceInterval: 2,
+        recurrenceUnit: 'weeks'
+      })
+    },
+    201
+  );
+  assert.equal(recurringBin.body.record.recurrenceInterval, 2);
+  assert.deepEqual(recurringBin.body.record.excludedDates, []);
+  const skippedBin = await request(
+    `/api/resources/trashEvents/${recurringBin.body.record.id}`,
+    {
+      method: 'PATCH',
+      headers: authenticatedHeaders,
+      body: JSON.stringify({ excludedDates: ['2026-08-19'] })
+    }
+  );
+  assert.equal(skippedBin.body.record.recurrenceRule, 'custom');
+  assert.deepEqual(skippedBin.body.record.excludedDates, ['2026-08-19']);
+  const binNotifications = async () =>
+    (await request('/api/notifications', { headers: authenticatedHeaders }))
+      .body.notifications.filter(
+        notification => notification.title.includes('Morgen: Blaue Tonne')
+      ).length;
+  const beforeSkippedPickup = await binNotifications();
+  await app.locals.runEventReminderSweep(
+    new Date('2026-08-18T09:00:00').getTime()
+  );
+  assert.equal(await binNotifications(), beforeSkippedPickup);
+  await app.locals.runEventReminderSweep(
+    new Date('2026-09-01T09:00:00').getTime()
+  );
+  assert.equal(await binNotifications(), beforeSkippedPickup + 1);
+  await request(
+    `/api/resources/trashEvents/${recurringBin.body.record.id}`,
+    { method: 'DELETE', headers: authenticatedHeaders }
+  );
+
   const childBirthday = await request(
     `/api/members/${childOne.id}`,
     {
