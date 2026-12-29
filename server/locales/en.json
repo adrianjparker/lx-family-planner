@@ -1,4 +1,36 @@
 {
+  "lifts": {
+    "kinds": {
+      "dropoff": "drop-off",
+      "pickup": "collection"
+    },
+    "request": {
+      "dropoff": "Can you drop off {{name}}?",
+      "pickup": "Can you collect {{name}}?"
+    },
+    "requestGeneral": {
+      "dropoff": "Can you do a drop-off?",
+      "pickup": "Can you do a collection?"
+    },
+    "eventTitle": {
+      "dropoff": "Drop off {{name}}: {{title}}",
+      "pickup": "Collect {{name}}: {{title}}"
+    },
+    "eventTitleGeneral": {
+      "dropoff": "Drop-off: {{title}}",
+      "pickup": "Collection: {{title}}"
+    },
+    "confirmed": "{{name}} is doing the {{kind}}",
+    "openAgain": "Someone is needed again: {{kind}}",
+    "nobody": "Nobody can do it yet: {{kind}}",
+    "changed": "Your lift has changed: {{kind}}",
+    "cancelled": "No longer needed: {{kind}}",
+    "privateTitle": "Lift for an event",
+    "privateBody": "Open LX to see the details.",
+    "managed": "This entry belongs to a lift. Change it in the original event.",
+    "notAsked": "You have not been asked for this lift.",
+    "taken": "{{name}} has already confirmed this."
+  },
   "events": {
     "groupChat": {
       "title": "Family chat",

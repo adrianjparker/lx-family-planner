@@ -1,4 +1,36 @@
 {
+  "lifts": {
+    "kinds": {
+      "dropoff": "送",
+      "pickup": "接"
+    },
+    "request": {
+      "dropoff": "你能送 {{name}} 吗？",
+      "pickup": "你能接 {{name}} 吗？"
+    },
+    "requestGeneral": {
+      "dropoff": "你能负责送吗？",
+      "pickup": "你能负责接吗？"
+    },
+    "eventTitle": {
+      "dropoff": "送 {{name}}：{{title}}",
+      "pickup": "接 {{name}}：{{title}}"
+    },
+    "eventTitleGeneral": {
+      "dropoff": "送：{{title}}",
+      "pickup": "接：{{title}}"
+    },
+    "confirmed": "{{name}} 负责{{kind}}",
+    "openAgain": "又需要有人：{{kind}}",
+    "nobody": "暂时没人能去：{{kind}}",
+    "changed": "你的接送有变化：{{kind}}",
+    "cancelled": "不再需要：{{kind}}",
+    "privateTitle": "日程接送",
+    "privateBody": "打开 LX 查看详情。",
+    "managed": "此条目属于接送安排，请在原日程中修改。",
+    "notAsked": "没有请你负责此次接送。",
+    "taken": "{{name}} 已确认。"
+  },
   "events": {
     "groupChat": {
       "title": "家庭聊天",

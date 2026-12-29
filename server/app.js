@@ -39,6 +39,24 @@ import {
   trashReminderEvent
 } from '../shared/eventReminders.js';
 import {
+  applyLiftAnswer,
+  confirmedLiftEvents,
+  eventHasLifts,
+  eventRepeats,
+  LIFT_KINDS,
+  liftDeclinedIds,
+  liftDriverId,
+  liftPassengers,
+  liftEventDiffers,
+  liftOccurrences,
+  liftTime,
+  memberCanDrive,
+  normalizeLifts,
+  openLiftRequests,
+  pruneLiftState,
+  shiftLiftDate
+} from '../shared/eventLifts.js';
+import {
   expandCalendarEventSeries,
   normalizeCalendarRecurrence
 } from '../shared/calendarRecurrence.js';
@@ -2128,6 +2146,156 @@ function notifyCalendarChange(
       priority: kind === 'deleted' ? 6 : 4
     }
   );
+}
+
+function localDateKey(now = Date.now()) {
+  const date = new Date(now);
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
+function firstName(member) {
+  return String(member?.name || '').split(' ')[0];
+}
+
+function liftPassengerNames(familyId, event) {
+  return liftPassengers(event, getMembers(familyId))
+    .map(firstName)
+    .filter(Boolean)
+    .join(', ');
+}
+
+function liftNotificationBody(event, date, kind) {
+  return [
+    event.title,
+    new Date(`${date}T12:00:00`).toLocaleDateString(APP_LOCALE, {
+      weekday: 'short', day: 'numeric', month: 'short'
+    }),
+    liftTime(event, kind),
+    event.location
+  ].filter(Boolean).join(' · ');
+}
+
+function notifyLift(familyId, messageKey, recipientMemberIds, {
+  event, date, kind, tag, exclude = [], vars = {}
+}) {
+  const title = translate(`lifts.${messageKey}`, {
+    kind: translate(`lifts.kinds.${kind}`),
+    ...vars
+  });
+  return queueWebPushEvent(familyId, 'events', {
+    recipientMemberIds,
+    excludeMemberIds: exclude,
+    title,
+    body: liftNotificationBody(event, date, kind),
+    privateTitle: translate('lifts.privateTitle'),
+    privateBody: translate('lifts.privateBody'),
+    url: '/?view=calendar',
+    tag
+  });
+}
+
+// Asks the selected people once per date. The inbox ignores repeated tags, so
+// this may run on every save and in every sweep.
+function requestOpenLifts(familyId, event, { now = Date.now(), days = 7 } = {}) {
+  const today = localDateKey(now);
+  const memberIds = getMembers(familyId).filter(memberCanDrive).map(member => member.id);
+  const open = openLiftRequests(
+    liftOccurrences(event, { from: today, to: shiftLiftDate(today, days) }),
+    { memberIds, today, days }
+  );
+  return open.flatMap(({ date, kind }) => {
+    const declined = liftDeclinedIds(event, date, kind);
+    const passengers = liftPassengerNames(familyId, event);
+    return notifyLift(
+      familyId,
+      passengers ? `request.${kind}` : `requestGeneral.${kind}`,
+      event.lifts[kind].askIds.filter(id => !declined.includes(id)),
+      {
+        event, date, kind,
+        exclude: [event.liftRequestedBy],
+        vars: { name: passengers },
+        tag: `lift-request-${event.id}-${date}-${kind}`
+      }
+    );
+  }).length;
+}
+
+// Keeps the calendar entries of drivers in step with the event they belong
+// to. `event` is null once the original event has been deleted.
+function syncLiftEvents(familyId, eventId, event, { now = Date.now(), actorId = '' } = {}) {
+  const today = localDateKey(now);
+  const from = shiftLiftDate(today, -1);
+  const existing = listRecords(familyId, 'events')
+    .filter(record => record.liftFor?.eventId === eventId);
+  if (!existing.length && !eventHasLifts(event)) return 0;
+  const passengers = event ? liftPassengerNames(familyId, event) : '';
+  const wanted = event
+    ? confirmedLiftEvents(event, {
+        memberIds: getMembers(familyId).filter(memberCanDrive).map(member => member.id),
+        from,
+        to: shiftLiftDate(today, 56),
+        titleFor: kind => translate(
+          passengers ? `lifts.eventTitle.${kind}` : `lifts.eventTitleGeneral.${kind}`,
+          { title: event.title, name: passengers }
+        )
+      })
+    : [];
+  const wantedIds = new Set(wanted.map(record => record.id));
+  let changed = 0;
+  for (const record of wanted) {
+    const previous = existing.find(entry => entry.id === record.id);
+    if (previous && !liftEventDiffers(previous, record)) continue;
+    upsertRecord(familyId, 'events', {
+      reminders: [60],
+      notes: '',
+      ...(previous || {}),
+      ...record
+    });
+    changed += 1;
+    if (previous && previous.memberId === record.memberId && (
+      previous.time !== record.time || previous.location !== record.location
+    )) {
+      notifyLift(familyId, 'changed', [record.memberId], {
+        event, date: record.liftFor.date, kind: record.liftFor.kind,
+        exclude: [actorId],
+        tag: `lift-changed-${record.id}-${now}`
+      });
+    }
+  }
+  for (const record of existing) {
+    if (wantedIds.has(record.id) || record.date < from) continue;
+    deleteRecord(familyId, 'events', record.id);
+    changed += 1;
+    notifyLift(familyId, 'cancelled', [record.memberId], {
+      event: { ...record, lifts: {}, title: record.title },
+      date: record.liftFor.date,
+      kind: record.liftFor.kind,
+      exclude: [actorId],
+      tag: `lift-cancelled-${record.id}-${now}`
+    });
+  }
+  return changed;
+}
+
+function refreshEventLifts(req, event) {
+  if (event.liftFor || event.sharedEventId) return;
+  const { familyId, memberId } = req.session;
+  syncLiftEvents(familyId, event.id, event, { actorId: memberId });
+  if (eventHasLifts(event)) {
+    const today = localDateKey();
+    requestOpenLifts(familyId, event, {
+      days: eventRepeats(event)
+        // Always ask for the next date, even if the series starts later.
+        ? Math.max(7, Math.round(
+            (new Date(`${event.date}T12:00:00`) - new Date(`${today}T12:00:00`)) / 86_400_000
+          ))
+        : 7
+    });
+  }
 }
 
 function notifyChatViaWebPush(req, record) {
@@ -4603,6 +4771,21 @@ function sanitizeCalendarEvent(req, value, existing = null) {
     error.statusCode = 403;
     throw error;
   }
+  // Answers and links between lifts and events are maintained by the server.
+  const liftDrivers = getMembers(req.session.familyId)
+    .filter(memberCanDrive)
+    .map(member => member.id);
+  const lifts = existing?.liftFor ? {} : normalizeLifts(input.lifts, liftDrivers);
+  const liftState = pruneLiftState({
+    lifts,
+    liftDefaults: existing?.liftDefaults,
+    liftAnswers: existing?.liftAnswers
+  }, localDateKey());
+  for (const key of [
+    'lifts', 'liftDefaults', 'liftAnswers', 'liftRequestedBy', 'liftFor'
+  ]) delete input[key];
+  const liftsChanged =
+    JSON.stringify(lifts) !== JSON.stringify(existing?.lifts || {});
   const allDay = Boolean(input.allDay);
   const startTime = allDay ? '' : cleanTime(input.time, '');
   const endDate = cleanDate(input.endDate, '');
@@ -4642,7 +4825,16 @@ function sanitizeCalendarEvent(req, value, existing = null) {
     notes: cleanText(input.notes, '', 2000),
     category: cleanText(input.category, 'Allgemein', 80),
     reminders: normalizeEventReminders(input.reminders),
-    ...recurrence
+    ...recurrence,
+    ...(eventHasLifts({ lifts }) || existing?.lifts
+      ? {
+          lifts,
+          ...liftState,
+          liftRequestedBy: liftsChanged
+            ? req.session.memberId || ''
+            : existing?.liftRequestedBy || ''
+        }
+      : {})
   };
 }
 
@@ -5528,6 +5720,29 @@ export function createApp() {
     if (file.etag) res.setHeader('ETag', file.etag);
     res.end(content);
   };
+  const runLiftSweep = (familyId, now) => {
+    const events = listRecords(familyId, 'events');
+    const byId = new Map(events.map(event => [event.id, event]));
+    const eventIds = new Set([
+      ...events.filter(eventHasLifts).map(event => event.id),
+      ...events.filter(event => event.liftFor).map(event => event.liftFor.eventId)
+    ]);
+    let changed = 0;
+    for (const eventId of eventIds) {
+      try {
+        const event = byId.get(eventId) || null;
+        const synced = syncLiftEvents(familyId, eventId, event, { now });
+        const asked = event && !event.sharedEventId
+          ? requestOpenLifts(familyId, event, { now })
+          : 0;
+        changed += synced + asked;
+        if (synced) queueNextcloudEventSync(familyId);
+      } catch (error) {
+        console.error(`Fahrten zu ${eventId} konnten nicht geprüft werden:`, error.message);
+      }
+    }
+    if (changed) publishFamilyChange(familyId, 'lifts');
+  };
   let eventReminderSweepRunning = false;
   app.locals.runEventReminderSweep = async (now = Date.now()) => {
     if (eventReminderSweepRunning) {
@@ -5537,6 +5752,9 @@ export function createApp() {
     let delivered = 0;
     try {
       for (const family of listPublicFamilies()) {
+        if (!isReadOnlyDemoFamily(family.id)) {
+          runLiftSweep(family.id, now);
+        }
         const resources = getBootstrap(family.id).resources;
         // Wiederkehrende LX-Termine bleiben als eine Serie in der Datenbank.
         // Für den Erinnerungsdurchlauf werden nur die zeitnahen Vorkommen
@@ -8407,6 +8625,94 @@ export function createApp() {
     });
   });
 
+  app.post('/api/events/:eventId/lifts', requireAuth, (req, res) => {
+    const { familyId } = req.session;
+    const member = req.session.memberId
+      ? getMember(familyId, req.session.memberId)
+      : null;
+    const event = getRecord(familyId, 'events', req.params.eventId);
+    const kind = String(req.body?.kind || '');
+    const date = cleanDate(req.body?.date, '');
+    const answer = String(req.body?.answer || '');
+    const occurrence = event && date && LIFT_KINDS.includes(kind) && event.lifts?.[kind]
+      ? liftOccurrences(event, { from: date, to: date })
+          .find(entry => entry.date === date)
+      : null;
+    if (!occurrence || !['yes', 'no', 'withdraw'].includes(answer)) {
+      return res.status(404).json({
+        success: false,
+        error: translate('errors.entryNotFound')
+      });
+    }
+    const adult = isAdultMember(member);
+    if (
+      !memberCanDrive(member) ||
+      (!adult && !event.lifts[kind].askIds.includes(member.id))
+    ) {
+      return res.status(403).json({
+        success: false,
+        error: translate('lifts.notAsked')
+      });
+    }
+    const drivers = getMembers(familyId).filter(memberCanDrive);
+    const driver = drivers.find(entry =>
+      entry.id === liftDriverId(event, date, kind)
+    );
+    if (
+      driver && driver.id !== member.id &&
+      (answer === 'yes' || (answer === 'withdraw' && !adult))
+    ) {
+      return res.status(409).json({
+        success: false,
+        error: translate('lifts.taken', { name: firstName(driver) })
+      });
+    }
+    const everyTime = Boolean(req.body?.everyTime) && eventRepeats(event);
+    const record = updateRecord(familyId, 'events', event.id, applyLiftAnswer(event, {
+      date,
+      kind,
+      memberId: member.id,
+      answer: answer === 'no' && driver?.id === member.id ? 'withdraw' : answer,
+      everyTime
+    }));
+    syncLiftEvents(familyId, event.id, record, { actorId: member.id });
+    const stillOpen = !liftDriverId(record, date, kind);
+    const declined = liftDeclinedIds(record, date, kind);
+    const requester = [record.liftRequestedBy].filter(Boolean);
+    const details = {
+      event: record, date, kind,
+      exclude: [member.id],
+      vars: { name: firstName(member) }
+    };
+    const suffix = `${event.id}-${date}-${kind}-${Date.now()}`;
+    if (answer === 'yes') {
+      notifyLift(familyId, 'confirmed', [
+        ...requester,
+        ...eventAudienceIds(record).flatMap(id =>
+          profileNotificationRecipientIds(familyId, id)
+        )
+      ], { ...details, tag: `lift-confirmed-${suffix}` });
+    } else if (driver && stillOpen) {
+      notifyLift(familyId, 'openAgain', [
+        ...requester,
+        ...record.lifts[kind].askIds.filter(id => !declined.includes(id))
+      ], { ...details, tag: `lift-open-${suffix}` });
+    } else if (
+      stillOpen && record.lifts[kind].askIds.every(id => declined.includes(id))
+    ) {
+      notifyLift(familyId, 'nobody', requester, {
+        ...details, exclude: [], tag: `lift-nobody-${suffix}`
+      });
+    }
+    publishFamilyChange(familyId, 'events');
+    queueNextcloudEventSync(familyId);
+    res.json({
+      success: true,
+      record,
+      version: getFamilyVersion(familyId)
+    });
+  });
+
   app.post('/api/calendar/import', requireAuth, requireAdult, (req, res) => {
     const batchId = cleanText(req.body?.batchId, '', 80);
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(batchId)) {
@@ -8603,6 +8909,7 @@ export function createApp() {
     if (req.params.type === 'moodCheckins') {
       notifyMoodCheckin(req, record);
     }
+    if (req.params.type === 'events') refreshEventLifts(req, record);
     publishFamilyChange(req.session.familyId, req.params.type);
     if (req.params.type === 'events') {
       queueNextcloudEventSync(req.session.familyId);
@@ -8629,6 +8936,15 @@ export function createApp() {
           success: false,
           error:
             translate('errors.eventReadOnlySubscription')
+        });
+      }
+      if (
+        existingEvent?.liftFor &&
+        Object.keys(ensureObject(req.body)).some(key => key !== 'reminders')
+      ) {
+        return res.status(409).json({
+          success: false,
+          error: translate('lifts.managed')
         });
       }
     }
@@ -8835,6 +9151,7 @@ export function createApp() {
         kind: 'updated',
         previous: existingEvent
       });
+      refreshEventLifts(req, record);
     }
     publishFamilyChange(req.session.familyId, req.params.type);
     if (req.params.type === 'events') {
@@ -8861,6 +9178,12 @@ export function createApp() {
           success: false,
           error:
             translate('errors.eventReadOnlySubscription')
+        });
+      }
+      if (existingEvent?.liftFor) {
+        return res.status(409).json({
+          success: false,
+          error: translate('lifts.managed')
         });
       }
     }
@@ -8898,6 +9221,9 @@ export function createApp() {
     }
     if (existingEvent) {
       notifyCalendarChange(req, existingEvent, { kind: 'deleted' });
+      syncLiftEvents(req.session.familyId, existingEvent.id, null, {
+        actorId: req.session.memberId
+      });
       queueNextcloudEventSync(req.session.familyId);
     }
     publishFamilyChange(req.session.familyId, req.params.type);

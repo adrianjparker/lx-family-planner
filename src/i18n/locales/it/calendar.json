@@ -1,4 +1,43 @@
 {
+  "lifts": {
+    "title": "Passaggi",
+    "hint": "Chiedi a qualcuno di accompagnare o andare a prendere. Riceve un messaggio in LX e può confermare lì.",
+    "needed": {
+      "dropoff": "Serve l'andata",
+      "pickup": "Serve il ritorno"
+    },
+    "time": {
+      "dropoff": "Ora dell'andata",
+      "pickup": "Ora del ritorno"
+    },
+    "ask": {
+      "dropoff": "Chiedi per l'andata",
+      "pickup": "Chiedi per il ritorno"
+    },
+    "askWho": "A chi chiedere?",
+    "nobodyAsked": "Non è stato chiesto ancora a nessuno. Scegli almeno una persona per inviare un messaggio.",
+    "kinds": {
+      "dropoff": "Andata",
+      "pickup": "Ritorno"
+    },
+    "waitingFor": "in attesa di {{names}}",
+    "nobodyYet": "ancora nessuno",
+    "everyTime": "Ogni volta",
+    "yes": "Ci penso io",
+    "no": "Non posso",
+    "withdraw": "Alla fine non posso",
+    "reopen": "Chiedi di nuovo",
+    "requestsTitle": "Puoi aiutare con un passaggio?",
+    "question": {
+      "dropoff": "Puoi accompagnare {{name}}?",
+      "pickup": "Puoi andare a prendere {{name}}?"
+    },
+    "questionGeneral": {
+      "dropoff": "Puoi occuparti dell'andata?",
+      "pickup": "Puoi occuparti del ritorno?"
+    },
+    "managedHint": "Questa voce nasce da un passaggio confermato. Cambia con l'evento originale."
+  },
   "fileImport": {
     "title": "Importa calendario",
     "description": "L’anteprima non modifica i dati. Massimo 4 MB e 2.000 eventi o serie.",

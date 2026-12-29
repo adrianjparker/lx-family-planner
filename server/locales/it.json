@@ -1,4 +1,36 @@
 {
+  "lifts": {
+    "kinds": {
+      "dropoff": "andata",
+      "pickup": "ritorno"
+    },
+    "request": {
+      "dropoff": "Puoi accompagnare {{name}}?",
+      "pickup": "Puoi andare a prendere {{name}}?"
+    },
+    "requestGeneral": {
+      "dropoff": "Puoi occuparti dell'andata?",
+      "pickup": "Puoi occuparti del ritorno?"
+    },
+    "eventTitle": {
+      "dropoff": "Accompagnare {{name}}: {{title}}",
+      "pickup": "Prendere {{name}}: {{title}}"
+    },
+    "eventTitleGeneral": {
+      "dropoff": "Andata: {{title}}",
+      "pickup": "Ritorno: {{title}}"
+    },
+    "confirmed": "{{name}} se ne occupa: {{kind}}",
+    "openAgain": "Serve di nuovo qualcuno: {{kind}}",
+    "nobody": "Per ora nessuno può: {{kind}}",
+    "changed": "Il tuo passaggio è cambiato: {{kind}}",
+    "cancelled": "Non serve più: {{kind}}",
+    "privateTitle": "Passaggio per un evento",
+    "privateBody": "Apri LX per i dettagli.",
+    "managed": "Questa voce appartiene a un passaggio. Modificala nell'evento originale.",
+    "notAsked": "Questo passaggio non ti è stato chiesto.",
+    "taken": "{{name}} ha già confermato."
+  },
   "events": {
     "groupChat": {
       "title": "Chat di famiglia",

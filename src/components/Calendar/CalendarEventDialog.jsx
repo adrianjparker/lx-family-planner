@@ -18,6 +18,8 @@ import { birthdayEventCopy } from '../../../shared/birthdays.js';
 import { useViewportScrollLock } from '../../hooks/useViewportScrollLock';
 import EventAudiencePicker from './EventAudiencePicker';
 import EventReminderPicker from './EventReminderPicker';
+import EventLifts from './EventLifts';
+import EventLiftsPicker from './EventLiftsPicker';
 
 function addLocalDays(value, days) {
   if (!value) return '';
@@ -50,7 +52,8 @@ function formState(event, t) {
     recurrenceRule: event?.recurrenceRule || 'none',
     recurrenceInterval: Math.max(1, Number(event?.recurrenceInterval) || 1),
     recurrenceUnit: event?.recurrenceUnit || 'weeks',
-    recurrenceUntil: event?.recurrenceUntil || ''
+    recurrenceUntil: event?.recurrenceUntil || '',
+    lifts: event?.lifts || {}
   };
 }
 
@@ -66,7 +69,7 @@ export default function CalendarEventDialog({
   const { t } = useTranslation('calendar');
   const [form, setForm] = useState(() => formState(event, t));
   const [saving, setSaving] = useState(false);
-  const editable = Boolean(canEdit && event && !event.readOnly);
+  const editable = Boolean(canEdit && event && !event.readOnly && !event.liftFor);
   const isBirthday = Boolean(event?.birthdayMemberId);
   // On iPhones, focusing an input opens the keyboard before people can see
   // the form. Mouse and keyboard users still get the useful desktop focus.
@@ -124,6 +127,7 @@ export default function CalendarEventDialog({
         recurrenceUnit: form.recurrenceUnit,
         recurrenceUntil: form.recurrenceUntil,
         category: form.category.trim(),
+        lifts: form.lifts,
         ...(event.icsSource ? {
           date: event.seriesStartDate || event.date,
           time: event.seriesStartTime ?? event.time,
@@ -175,7 +179,8 @@ export default function CalendarEventDialog({
         recurrenceRule: form.recurrenceRule,
         recurrenceInterval: Number(form.recurrenceInterval),
         recurrenceUnit: form.recurrenceUnit,
-        recurrenceUntil: form.recurrenceUntil
+        recurrenceUntil: form.recurrenceUntil,
+        lifts: form.lifts
       });
     } finally {
       setSaving(false);
@@ -219,6 +224,8 @@ export default function CalendarEventDialog({
                 ? t('editor.description')
                 : isBirthday
                   ? t('editor.birthdayDescription')
+                  : event.liftFor
+                    ? t('lifts.managedHint')
                   : t('editor.readOnlyDescription')}
             </p>
           </div>
@@ -233,6 +240,9 @@ export default function CalendarEventDialog({
         </header>
 
         <div className="calendar-editor-body">
+          <div className="is-wide">
+            <EventLifts event={event} withAnswers />
+          </div>
           <label className="calendar-editor-field is-wide">
             <span>{t('editor.fields.title')}</span>
             <input
@@ -400,6 +410,19 @@ export default function CalendarEventDialog({
               disabled={!editable}
             />
           </div>
+
+          {editable && !event.sharedEventId ? (
+            <div className="is-wide">
+              <EventLiftsPicker
+                members={members}
+                value={form.lifts}
+                onChange={lifts => patch({ lifts })}
+                startTime={form.time}
+                endTime={form.endTime}
+                allDay={form.allDay}
+              />
+            </div>
+          ) : null}
 
           <label className="calendar-editor-field is-wide">
             <span><MapPin size={14} /> {t('editor.fields.location')}</span>

@@ -1,4 +1,43 @@
 {
+  "lifts": {
+    "title": "Ritten",
+    "hint": "Vraag iemand om weg te brengen of op te halen. Diegene krijgt een bericht in LX en kan daar bevestigen.",
+    "needed": {
+      "dropoff": "Wegbrengen nodig",
+      "pickup": "Ophalen nodig"
+    },
+    "time": {
+      "dropoff": "Tijd wegbrengen",
+      "pickup": "Tijd ophalen"
+    },
+    "ask": {
+      "dropoff": "Vragen voor wegbrengen",
+      "pickup": "Vragen voor ophalen"
+    },
+    "askWho": "Wie moet gevraagd worden?",
+    "nobodyAsked": "Er is nog niemand gevraagd. Kies minstens één persoon om een bericht te sturen.",
+    "kinds": {
+      "dropoff": "Wegbrengen",
+      "pickup": "Ophalen"
+    },
+    "waitingFor": "wacht op {{names}}",
+    "nobodyYet": "nog niemand",
+    "everyTime": "Elke keer",
+    "yes": "Ik doe het",
+    "no": "Ik kan niet",
+    "withdraw": "Ik kan toch niet",
+    "reopen": "Opnieuw vragen",
+    "requestsTitle": "Kun je helpen met een rit?",
+    "question": {
+      "dropoff": "Kun je {{name}} wegbrengen?",
+      "pickup": "Kun je {{name}} ophalen?"
+    },
+    "questionGeneral": {
+      "dropoff": "Kun je iemand wegbrengen?",
+      "pickup": "Kun je iemand ophalen?"
+    },
+    "managedHint": "Deze afspraak komt van een bevestigde rit. Hij verandert mee met de oorspronkelijke afspraak."
+  },
   "fileImport": {
     "title": "Kalenderbestand importeren",
     "description": "Het voorbeeld wijzigt geen gegevens. Maximaal 4 MB en 2.000 afspraken of reeksen.",

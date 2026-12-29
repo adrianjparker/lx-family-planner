@@ -1,4 +1,43 @@
 {
+  "lifts": {
+    "title": "Trajets",
+    "hint": "Demandez à quelqu'un de déposer ou d'aller chercher. La personne reçoit un message dans LX et peut confirmer.",
+    "needed": {
+      "dropoff": "Trajet aller nécessaire",
+      "pickup": "Trajet retour nécessaire"
+    },
+    "time": {
+      "dropoff": "Heure de dépose",
+      "pickup": "Heure de retour"
+    },
+    "ask": {
+      "dropoff": "Demander pour l'aller",
+      "pickup": "Demander pour le retour"
+    },
+    "askWho": "À qui demander ?",
+    "nobodyAsked": "Personne n'a encore été sollicité. Choisissez au moins une personne pour envoyer un message.",
+    "kinds": {
+      "dropoff": "Aller",
+      "pickup": "Retour"
+    },
+    "waitingFor": "en attente de {{names}}",
+    "nobodyYet": "personne pour l'instant",
+    "everyTime": "À chaque fois",
+    "yes": "Je m'en charge",
+    "no": "Je ne peux pas",
+    "withdraw": "Finalement, je ne peux pas",
+    "reopen": "Redemander",
+    "requestsTitle": "Peux-tu aider pour un trajet ?",
+    "question": {
+      "dropoff": "Peux-tu déposer {{name}} ?",
+      "pickup": "Peux-tu aller chercher {{name}} ?"
+    },
+    "questionGeneral": {
+      "dropoff": "Peux-tu faire l'aller ?",
+      "pickup": "Peux-tu faire le retour ?"
+    },
+    "managedHint": "Cette entrée vient d'un trajet confirmé. Elle change avec l'événement d'origine."
+  },
   "fileImport": {
     "title": "Importer un calendrier",
     "description": "L’aperçu ne modifie aucune donnée. Maximum 4 Mo et 2 000 événements ou séries.",

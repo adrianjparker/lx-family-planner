@@ -1,4 +1,36 @@
 {
+  "lifts": {
+    "kinds": {
+      "dropoff": "Hinfahrt",
+      "pickup": "Abholung"
+    },
+    "request": {
+      "dropoff": "Kannst du {{name}} hinbringen?",
+      "pickup": "Kannst du {{name}} abholen?"
+    },
+    "requestGeneral": {
+      "dropoff": "Kannst du eine Hinfahrt übernehmen?",
+      "pickup": "Kannst du eine Abholung übernehmen?"
+    },
+    "eventTitle": {
+      "dropoff": "{{name}} hinbringen: {{title}}",
+      "pickup": "{{name}} abholen: {{title}}"
+    },
+    "eventTitleGeneral": {
+      "dropoff": "Hinfahrt: {{title}}",
+      "pickup": "Abholung: {{title}}"
+    },
+    "confirmed": "{{name}} übernimmt: {{kind}}",
+    "openAgain": "Wieder offen: {{kind}}",
+    "nobody": "Bisher kann niemand: {{kind}}",
+    "changed": "Deine Fahrt hat sich geändert: {{kind}}",
+    "cancelled": "Nicht mehr nötig: {{kind}}",
+    "privateTitle": "Fahrt zu einem Termin",
+    "privateBody": "Öffne LX für die Einzelheiten.",
+    "managed": "Dieser Eintrag gehört zu einer Fahrt. Ändere ihn im ursprünglichen Termin.",
+    "notAsked": "Du wurdest für diese Fahrt nicht gefragt.",
+    "taken": "{{name}} hat bereits zugesagt."
+  },
   "events": {
     "groupChat": {
       "title": "Familienchat",

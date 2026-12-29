@@ -33,6 +33,7 @@ import { eventIsForMember } from '../../../shared/calendarAudience.js';
 import { taskIsAvailableToMember } from '../../../shared/taskAssignments.js';
 import { taskIsVisibleOnDate } from '../../../shared/taskVisibility.js';
 import { canManageFamily } from '../../constants/roles';
+import { LiftRequests } from '../Calendar/EventLifts';
 import { useViewportScrollLock } from '../../hooks/useViewportScrollLock';
 import {
   formatDate,
@@ -430,6 +431,7 @@ export default function NotificationCenter() {
               </div>
 
               <div className="notification-center-list">
+                <LiftRequests />
                 {activeSection === 'today' ? (
                   <div className="family-digest">
                     <header className="family-digest-intro">
