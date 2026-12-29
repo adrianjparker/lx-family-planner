@@ -2,16 +2,20 @@ name: Family image
 
 # Builds the installable image of this fork. Runs only when the "publish"
 # branch is updated, so merging to main never publishes anything by itself.
+# The Android app is built from the same code and shipped inside the image, so
+# the hub can offer it for download and as an update. feature/android-app only
+# tests the app build and publishes nothing.
 on:
   push:
     branches:
       - publish
+      - feature/android-app
 
 permissions:
   contents: read
 
 concurrency:
-  group: family-image
+  group: family-image-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -28,9 +32,89 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  android:
+    name: Android app
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Set app version
+        run: |
+          code=$((1000 + GITHUB_RUN_NUMBER))
+          name="$(node -p "require('./package.json').version")-family.${GITHUB_RUN_NUMBER}"
+          sed -i -E "s/versionCode [0-9]+/versionCode ${code}/; s/versionName \"[^\"]+\"/versionName \"${name}\"/" android/app/build.gradle
+          { echo "APP_VERSION_CODE=${code}"; echo "APP_VERSION_NAME=${name}"; } >> "$GITHUB_ENV"
+      - name: Prepare signing key
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          set -euo pipefail
+          keystore="${RUNNER_TEMP}/family.p12"
+          if [[ -n "${ANDROID_SIGNING}" ]]; then
+            signing="$(printf '%s' "${ANDROID_SIGNING}" | tr -d '[:space:]')"
+            password="${signing%%:*}"
+            echo "::add-mask::${password}"
+            printf '%s' "${signing#*:}" | base64 -d > "${keystore}"
+          elif [[ "${GITHUB_REF_NAME}" == publish ]]; then
+            echo "::error::The repository secret ANDROID_SIGNING is missing."
+            exit 1
+          else
+            password="$(openssl rand -hex 24)"
+            echo "::add-mask::${password}"
+            keytool -genkeypair -storetype PKCS12 -keystore "${keystore}" -storepass "${password}" \
+              -alias family -keyalg RSA -keysize 2048 -validity 30 -dname 'CN=Test build'
+          fi
+          keytool -list -keystore "${keystore}" -storepass "${password}" -alias family > /dev/null
+          {
+            echo "LX_ANDROID_KEYSTORE=${keystore}"
+            echo "LX_ANDROID_STORE_PASSWORD=${password}"
+            echo "LX_ANDROID_KEY_ALIAS=family"
+            echo "LX_ANDROID_KEY_PASSWORD=${password}"
+          } >> "$GITHUB_ENV"
+      - name: Build app
+        run: |
+          set -euo pipefail
+          npm run build
+          rm -rf dist/apk
+          npx cap sync android
+          (cd android && bash ./gradlew --no-daemon assembleRelease)
+      - name: Check signature and write version file
+        run: |
+          set -euo pipefail
+          mkdir -p family-apk
+          cp android/app/build/outputs/apk/release/app-release.apk family-apk/latest.apk
+          tools="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
+          "${tools}/apksigner" verify --print-certs family-apk/latest.apk
+          "${tools}/aapt2" dump badging family-apk/latest.apk | head -1
+          jq -n --arg name "${APP_VERSION_NAME}" --argjson code "${APP_VERSION_CODE}" \
+            --arg built "$(date -u +%FT%TZ)" --arg sha "$(sha256sum family-apk/latest.apk | cut -d' ' -f1)" \
+            '{versionName: $name, versionCode: $code, buildKind: "release", builtAt: $built, sha256: $sha}' \
+            > family-apk/version.json
+          cat family-apk/version.json
+          rm -f "${LX_ANDROID_KEYSTORE}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: family-apk
+          path: family-apk
+          if-no-files-found: error
+          retention-days: 7
+
   image:
     name: Publish image
-    needs: check
+    needs:
+      - check
+      - android
+    if: github.ref == 'refs/heads/publish'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -38,6 +122,10 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: family-apk
+          path: public/apk
       - name: Read version
         id: version
         run: echo "value=$(node -p "require('./package.json').version")-family.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
