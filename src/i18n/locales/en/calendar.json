@@ -400,6 +400,7 @@
   "reminderPicker": {
     "title": "When should LX remind you?",
     "subtitle": "Choose one or more times",
+    "none": "No reminder",
     "off": "Off",
     "activeHint": "LX reminds you on all devices enabled for this profile.",
     "inactiveHint": "Without a selection, no reminder will be sent for this entry."

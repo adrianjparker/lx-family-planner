@@ -1006,6 +1006,22 @@ test('family flow stays isolated, authorized and internally consistent', async (
     reminderEvent.body.record.reminders,
     [1440, 60, 10]
   );
+  const silentEvent = await request(
+    '/api/resources/events',
+    {
+      method: 'POST',
+      headers: authenticatedHeaders,
+      body: JSON.stringify({
+        title: 'Ohne Erinnerung',
+        date: '2026-08-03',
+        time: '14:00',
+        memberId: adult.id,
+        reminders: []
+      })
+    },
+    201
+  );
+  assert.deepEqual(silentEvent.body.record.reminders, []);
   const reminderNow = new Date('2026-08-03T13:00:00').getTime();
   const firstReminderSweep =
     await app.locals.runEventReminderSweep(reminderNow);

@@ -389,6 +389,7 @@
   "reminderPicker": {
     "title": "Wanneer moet LX je herinneren?",
     "subtitle": "Kies één of meer momenten",
+    "none": "Geen herinnering",
     "off": "Uit",
     "activeHint": "LX herinnert je op alle apparaten die voor dit profiel zijn ingeschakeld.",
     "inactiveHint": "Zonder een keuze wordt er voor dit item geen herinnering verstuurd."

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { BellRing, Check, Clock3 } from 'lucide-react';
+import { BellOff, BellRing, Check, Clock3 } from 'lucide-react';
 import {
   EVENT_REMINDER_OPTIONS,
   formatReminderLead,
@@ -40,6 +40,18 @@ export default function EventReminderPicker({
       </legend>
 
       <div className="event-reminder-options">
+        <button
+          type="button"
+          className={`event-reminder-none ${selected.length ? '' : 'is-selected'}`.trim()}
+          aria-pressed={!selected.length}
+          disabled={disabled}
+          onClick={() => onChange([])}
+        >
+          <span>
+            {selected.length ? <BellOff size={14} /> : <Check size={14} />}
+          </span>
+          {t('reminderPicker.none')}
+        </button>
         {EVENT_REMINDER_OPTIONS.map(option => {
           const active = selected.includes(option.minutes);
           const limitReached =

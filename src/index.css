@@ -23455,6 +23455,10 @@ body:has(.modal-backdrop) .problem-report-launcher {
     background 150ms ease;
 }
 
+.event-reminder-options > .event-reminder-none {
+  grid-column: 1 / -1;
+}
+
 .event-reminder-options > button > span {
   width: 27px;
   height: 27px;

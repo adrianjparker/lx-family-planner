@@ -401,6 +401,7 @@
   "reminderPicker": {
     "title": "LX 应该在什么时候提醒你？",
     "subtitle": "选择一个或多个时间",
+    "none": "不提醒",
     "off": "关闭",
     "activeHint": "LX 会在该成员启用的所有设备上提醒你。",
     "inactiveHint": "不做选择则不会为该条目发送提醒。"

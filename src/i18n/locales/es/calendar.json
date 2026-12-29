@@ -389,6 +389,7 @@
   "reminderPicker": {
     "title": "¿Cuándo debería recordártelo LX?",
     "subtitle": "Elige una o varias horas",
+    "none": "Sin recordatorio",
     "off": "Desactivado",
     "activeHint": "LX te avisa en todos los dispositivos activados para este perfil.",
     "inactiveHint": "Sin una selección, no se enviará ningún recordatorio para esta entrada."
