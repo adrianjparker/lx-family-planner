@@ -81,6 +81,23 @@ jobs:
             echo "LX_ANDROID_KEY_ALIAS=family"
             echo "LX_ANDROID_KEY_PASSWORD=${password}"
           } >> "$GITHUB_ENV"
+      - name: Add Firebase settings
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          file=android/app/google-services.json
+          if [[ -z "${GOOGLE_SERVICES_JSON}" ]]; then
+            echo "::notice::GOOGLE_SERVICES_JSON is not set. The app is built without push notifications."
+            echo "APP_HAS_PUSH=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          printf '%s' "${GOOGLE_SERVICES_JSON}" > "${file}"
+          if ! jq -e 'any(.client[]?; .client_info.android_client_info.package_name == "com.lxfamily.planner")' "${file}" > /dev/null; then
+            echo "::error::GOOGLE_SERVICES_JSON is incomplete or does not belong to com.lxfamily.planner."
+            exit 1
+          fi
+          echo "APP_HAS_PUSH=true" >> "$GITHUB_ENV"
       - name: Build app
         run: |
           set -euo pipefail
@@ -99,6 +116,10 @@ jobs:
           unzip -q family-apk/latest.apk 'assets/public/assets/*' -d "${RUNNER_TEMP}/apk"
           grep -rlq event-reminder-none "${RUNNER_TEMP}/apk"
           grep -rlq event-lifts-picker "${RUNNER_TEMP}/apk"
+          if [[ "${APP_HAS_PUSH}" == true ]]; then
+            "${tools}/aapt2" dump resources family-apk/latest.apk > "${RUNNER_TEMP}/resources.txt"
+            grep -q string/google_app_id "${RUNNER_TEMP}/resources.txt"
+          fi
           "${tools}/aapt2" dump badging family-apk/latest.apk | head -1
           jq -n --arg name "${APP_VERSION_NAME}" --argjson code "${APP_VERSION_CODE}" \
             --arg built "$(date -u +%FT%TZ)" --arg sha "$(sha256sum family-apk/latest.apk | cut -d' ' -f1)" \
