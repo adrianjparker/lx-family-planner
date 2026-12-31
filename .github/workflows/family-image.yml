@@ -95,6 +95,10 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk family-apk/latest.apk
           tools="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -1)"
           "${tools}/apksigner" verify --print-certs family-apk/latest.apk
+          # The app must carry this fork's screens, not a stale copy.
+          unzip -q family-apk/latest.apk 'assets/public/assets/*' -d "${RUNNER_TEMP}/apk"
+          grep -rlq event-reminder-none "${RUNNER_TEMP}/apk"
+          grep -rlq event-lifts-picker "${RUNNER_TEMP}/apk"
           "${tools}/aapt2" dump badging family-apk/latest.apk | head -1
           jq -n --arg name "${APP_VERSION_NAME}" --argjson code "${APP_VERSION_CODE}" \
             --arg built "$(date -u +%FT%TZ)" --arg sha "$(sha256sum family-apk/latest.apk | cut -d' ' -f1)" \
