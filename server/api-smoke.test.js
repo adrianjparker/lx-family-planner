@@ -478,34 +478,12 @@ test('native API access only accepts trusted app origins', async () => {
   );
 });
 
-test('API errors follow the language selected by the device', async () => {
-  const english = await request(
-    '/api/bootstrap',
-    { headers: { 'x-lx-language': 'en' } },
-    401
-  );
-  assert.equal(english.body.error, 'Please sign in first.');
-
-  const german = await request(
-    '/api/bootstrap',
-    { headers: { 'x-lx-language': 'de' } },
-    401
-  );
-  assert.equal(german.body.error, 'Bitte zuerst anmelden.');
-});
-
-test('web app manifest follows the browser language', async () => {
-  const english = await request('/manifest.json', {
-    headers: { 'accept-language': 'en-GB,en;q=0.9' }
-  });
-  assert.equal(english.body.short_name, 'LX Family');
-  assert.equal(english.body.shortcuts[0].name, 'Import a recipe');
-
-  const german = await request('/manifest.json', {
-    headers: { 'accept-language': 'de-DE,de;q=0.9' }
-  });
-  assert.equal(german.body.short_name, 'LX Familie');
-  assert.equal(german.body.shortcuts[0].name, 'Rezept importieren');
+test('the hub answers in English whatever the device asks for', async () => {
+  const headers = { 'accept-language': 'de-DE,de;q=0.9', 'x-lx-language': 'de' };
+  const unauthorized = await request('/api/bootstrap', { headers }, 401);
+  assert.equal(unauthorized.body.error, 'Please sign in first.');
+  const manifest = await request('/manifest.json', { headers });
+  assert.equal(manifest.body.shortcuts[0].name, 'Import a recipe');
 });
 
 test('family flow stays isolated, authorized and internally consistent', async () => {
@@ -549,7 +527,7 @@ test('family flow stays isolated, authorized and internally consistent', async (
   );
   assert.match(
     lockedFamilyRegistration.body.error,
-    /Verwaltungsrechten/
+    /management rights/
   );
 
   const registration = await request(
@@ -759,7 +737,7 @@ test('family flow stays isolated, authorized and internally consistent', async (
       body: JSON.stringify({
         fileName: createdBackup.body.backup.fileName,
         familyPassword: 'falsch',
-        confirmation: 'WIEDERHERSTELLEN'
+        confirmation: 'RESTORE'
       })
     },
     401
@@ -777,7 +755,7 @@ test('family flow stays isolated, authorized and internally consistent', async (
       body: JSON.stringify({
         fileName: createdBackup.body.backup.fileName,
         familyPassword: password,
-        confirmation: 'WIEDERHERSTELLEN'
+        confirmation: 'RESTORE'
       })
     },
     202
@@ -1039,7 +1017,7 @@ test('family flow stays isolated, authorized and internally consistent', async (
         notification.title.includes('Zahnarzt')
     );
   assert.ok(reminderNotification);
-  assert.match(reminderNotification.body, /1 Stunde/);
+  assert.match(reminderNotification.body, /1 hour/);
   const updatedReminderEvent = await request(
     `/api/resources/events/${reminderEvent.body.record.id}`,
     {
@@ -1097,12 +1075,12 @@ test('family flow stays isolated, authorized and internally consistent', async (
   await actAs(secondAdult.id);
   const childName = childOne.name.split(' ')[0];
   const requestTitles = await inboxTitles();
-  assert.ok(requestTitles.includes(`Kannst du ${childName} hinbringen?`));
-  assert.ok(requestTitles.includes(`Kannst du ${childName} abholen?`));
+  assert.ok(requestTitles.includes(`Can you drop off ${childName}?`));
+  assert.ok(requestTitles.includes(`Can you collect ${childName}?`));
   await answerLift('dropoff', 'yes');
   const driverEntry = (await allEvents()).find(event => event.liftFor?.eventId === liftEventId);
   assert.deepEqual(driverEntry.memberIds, [secondAdult.id]);
-  assert.equal(driverEntry.title, `${childName} hinbringen: Fußball`);
+  assert.equal(driverEntry.title, `Drop off ${childName}: Fußball`);
   assert.equal(driverEntry.time, '17:30');
   await request(`/api/resources/events/${driverEntry.id}`, {
     method: 'DELETE',
@@ -1116,7 +1094,7 @@ test('family flow stays isolated, authorized and internally consistent', async (
 
   await actAs(adult.id);
   await answerLift('dropoff', 'yes', 409);
-  assert.ok((await inboxTitles()).some(title => title.includes('übernimmt: Hinfahrt')));
+  assert.ok((await inboxTitles()).some(title => title.includes('is doing the drop-off')));
   await request(`/api/resources/events/${liftEventId}`, {
     method: 'PATCH',
     headers: authenticatedHeaders,
@@ -1137,8 +1115,8 @@ test('family flow stays isolated, authorized and internally consistent', async (
   );
   await actAs(adult.id);
   const liftTitles = await inboxTitles();
-  assert.ok(liftTitles.includes('Bisher kann niemand: Abholung'));
-  assert.ok(liftTitles.includes('Wieder offen: Hinfahrt'));
+  assert.ok(liftTitles.includes('Nobody can do it yet: collection'));
+  assert.ok(liftTitles.includes('Someone is needed again: drop-off'));
   await request(`/api/resources/events/${liftEventId}`, {
     method: 'DELETE',
     headers: authenticatedHeaders
@@ -1181,7 +1159,7 @@ test('family flow stays isolated, authorized and internally consistent', async (
     (await request('/api/notifications', { headers: authenticatedHeaders }))
       .body.notifications.filter(notification =>
         notification.body.startsWith('Schwimmen') &&
-        notification.title === `Kannst du ${childName} abholen?`
+        notification.title === `Can you collect ${childName}?`
       ).length,
     1
   );
@@ -1221,10 +1199,10 @@ test('family flow stays isolated, authorized and internally consistent', async (
     trashReminderNotifications.body.notifications.find(
       notification =>
         notification.dedupeKey.startsWith('trash-reminder-') &&
-        notification.title.includes('Morgen: Hausmüll')
+        notification.title.includes('Tomorrow: Hausmüll')
     );
   assert.ok(trashReminderNotification);
-  assert.match(trashReminderNotification.body, /Morgen wird Hausmüll/);
+  assert.match(trashReminderNotification.body, /Hausmüll/);
   const disabledTrashReminder = await request(
     `/api/resources/trashEvents/${trashReminderEvent.body.record.id}`,
     {
@@ -1267,7 +1245,7 @@ test('family flow stays isolated, authorized and internally consistent', async (
   const binNotifications = async () =>
     (await request('/api/notifications', { headers: authenticatedHeaders }))
       .body.notifications.filter(
-        notification => notification.title.includes('Morgen: Blaue Tonne')
+        notification => notification.title.includes('Tomorrow: Blaue Tonne')
       ).length;
   const beforeSkippedPickup = await binNotifications();
   await app.locals.runEventReminderSweep(
@@ -1312,7 +1290,7 @@ test('family flow stays isolated, authorized and internally consistent', async (
     headers: authenticatedHeaders
   });
   assert.ok(holidayNotifications.body.notifications.some(
-    notification => notification.title.includes('Morgen: Blaue Ersatztonne')
+    notification => notification.title.includes('Tomorrow: Blaue Ersatztonne')
   ));
   await request(
     `/api/resources/trashEvents/${binHoliday.body.record.id}`,
@@ -2038,13 +2016,13 @@ test('family flow stays isolated, authorized and internally consistent', async (
   );
   assert.equal(gotifySetup.body.integration.connected, true);
   assert.equal(gotifySetup.body.integration.rules.directMessages, false);
-  assert.equal(gotifyMessages[0].title, 'LX Family ist verbunden');
+  assert.equal(gotifyMessages[0].title, 'LX Family is connected');
 
   await request('/api/integrations/gotify/test', {
     method: 'POST',
     headers: authenticatedHeaders
   });
-  assert.equal(gotifyMessages[1].title, 'Test von LX Family');
+  assert.equal(gotifyMessages[1].title, 'Test from LX Family');
 
   await request(
     '/api/resources/chatMessages',
@@ -2061,10 +2039,10 @@ test('family flow stays isolated, authorized and internally consistent', async (
   for (let attempt = 0; attempt < 30 && gotifyMessages.length < 3; attempt += 1) {
     await new Promise(resolve => setTimeout(resolve, 10));
   }
-  assert.equal(gotifyMessages[2].title, `Familienchat · ${adult.name}`);
+  assert.equal(gotifyMessages[2].title, `Family chat · ${adult.name}`);
   assert.equal(
     gotifyMessages[2].message,
-    'Eine neue Nachricht ist da.'
+    'A new message has arrived.'
   );
 
   const homeAssistantSetup = await request(
@@ -3341,7 +3319,7 @@ test('family flow stays isolated, authorized and internally consistent', async (
     403
   );
   assert.equal(blockedDemoChange.body.readOnlyDemo, true);
-  assert.match(blockedDemoChange.body.error, /schreibgeschützt/i);
+  assert.match(blockedDemoChange.body.error, /read-only/i);
   delete process.env.DEMO_FAMILY_ID;
 
   const deletion = await request('/api/family', {

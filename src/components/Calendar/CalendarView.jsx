@@ -34,7 +34,7 @@ import {
   DEFAULT_MEMBER_AVATAR,
   handleImgError
 } from '../../utils/imageFallback';
-import { formatDate } from '../../utils/formatting';
+import { formatDate, getActiveLocale } from '../../utils/formatting';
 import CalendarSubscriptionManager from './CalendarSubscriptionManager';
 import EventReminderDialog from './EventReminderDialog';
 import CalendarEventDialog from './CalendarEventDialog';
@@ -151,7 +151,6 @@ function CalendarTimeline({
   t,
   todayKey
 }) {
-  const { i18n } = useTranslation();
   const slotStartRef = useRef(null);
   const [slotSelection, setSlotSelection] = useState(null);
   const days = useMemo(
@@ -234,7 +233,7 @@ function CalendarTimeline({
       <header className="calendar-date-grid-heading">
         <div>
           <span>{t('view.timeline.kicker')}</span>
-          <h2>{calendarRangeLabel(anchorDate, 'week', i18n.language)}</h2>
+          <h2>{calendarRangeLabel(anchorDate, 'week', getActiveLocale())}</h2>
           <p className="calendar-timeline-selection-hint">
             {t('view.timeline.selectHint')}
           </p>
@@ -256,7 +255,7 @@ function CalendarTimeline({
                   dateTime={dateKey}
                   className={dateKey === todayKey ? 'is-today' : ''}
                 >
-                  <span>{new Intl.DateTimeFormat(i18n.language, {
+                  <span>{new Intl.DateTimeFormat(getActiveLocale(), {
                     weekday: 'short'
                   }).format(date)}</span>
                   <strong>{date.getDate()}</strong>
@@ -383,7 +382,6 @@ function CalendarDateGrid({
   todayKey,
   view
 }) {
-  const { i18n } = useTranslation();
   const days = useMemo(
     () => calendarDaysForView(anchorDate, view),
     [anchorDate, view]
@@ -394,18 +392,18 @@ function CalendarDateGrid({
     return Array.from({ length: 7 }, (_, index) => {
       const date = new Date(start.getTime());
       date.setDate(date.getDate() + index);
-      return new Intl.DateTimeFormat(i18n.language, {
+      return new Intl.DateTimeFormat(getActiveLocale(), {
         weekday: 'short'
       }).format(date);
     });
-  }, [i18n.language]);
+  }, []);
 
   return (
     <section className={`calendar-date-grid is-${view}`}>
       <header className="calendar-date-grid-heading">
         <div>
           <span>{t(`view.layouts.${view}`)}</span>
-          <h2>{calendarRangeLabel(anchorDate, view, i18n.language)}</h2>
+          <h2>{calendarRangeLabel(anchorDate, view, getActiveLocale())}</h2>
         </div>
         <strong>{events.length}</strong>
       </header>
@@ -427,7 +425,7 @@ function CalendarDateGrid({
               <header>
                 <time dateTime={dateKey}>
                   <strong>{date.getDate()}</strong>
-                  <span>{new Intl.DateTimeFormat(i18n.language, {
+                  <span>{new Intl.DateTimeFormat(getActiveLocale(), {
                     weekday: 'short'
                   }).format(date)}</span>
                 </time>

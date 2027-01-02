@@ -7,6 +7,8 @@
     "favorites": "Favorites",
     "favoritesAria": "Favorite areas",
     "allAreas": "All areas",
+    "search": "Search menu …",
+    "searchEmpty": "Nothing found.",
     "favoritesHint": "Use the star to choose up to {{count}} quick links.",
     "favoriteAddAria": "Add {{name}} to favorites",
     "favoriteRemoveAria": "Remove {{name}} from favorites",

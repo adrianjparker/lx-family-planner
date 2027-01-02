@@ -202,7 +202,7 @@
     "restoreTitle": "Reset the whole installation",
     "restoreWarning": "All changes after this backup will be lost. LX first creates an additional safety backup and then restarts.",
     "familyPassword": "Owner family password",
-    "confirmation": "Enter WIEDERHERSTELLEN to confirm",
+    "confirmation": "Enter RESTORE to confirm",
     "restoreConfirmed": "Verify and restore",
     "restoring": "Starting restore …",
     "restoreRestarting": "The database is being restored. LX will restart afterwards.",

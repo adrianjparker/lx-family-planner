@@ -68,32 +68,32 @@ const FamilyContext = createContext(null);
 export const FUNNY_COMIC_AVATARS = [
   {
     id: 'av-1',
-    name: 'Mutiger Löwe',
+    name: 'Brave Lion',
     url: 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=240&q=80'
   },
   {
     id: 'av-2',
-    name: 'Schlauer Fuchs',
+    name: 'Clever Fox',
     url: 'https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=240&q=80'
   },
   {
     id: 'av-3',
-    name: 'Abenteuer-Hund',
+    name: 'Adventure Dog',
     url: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=240&q=80'
   },
   {
     id: 'av-4',
-    name: 'Ninja-Katze',
+    name: 'Ninja Cat',
     url: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=240&q=80'
   },
   {
     id: 'av-5',
-    name: 'Roter Panda',
+    name: 'Red Panda',
     url: 'https://images.unsplash.com/photo-1625859043880-56acbcb6a6ac?auto=format&fit=crop&w=240&q=80'
   },
   {
     id: 'av-6',
-    name: 'Weltraum-Buddy',
+    name: 'Space Buddy',
     url: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=240&q=80'
   }
 ];

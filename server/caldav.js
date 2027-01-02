@@ -44,20 +44,20 @@ export function normalizeCalDavUrl(value) {
   try {
     url = new URL(String(value || '').trim());
   } catch {
-    throw failure('Die CalDAV-Adresse ist ungültig.', 400);
+    throw failure('The CalDAV address is invalid.', 400);
   }
   if (!['http:', 'https:'].includes(url.protocol)) {
-    throw failure('Die CalDAV-Adresse muss mit http:// oder https:// beginnen.', 400);
+    throw failure('The CalDAV address must start with http:// or https://.', 400);
   }
   if (url.protocol !== 'https:' && process.env.NODE_ENV !== 'test' && !insecureLocalHttpAllowed()) {
     throw failure(
-      'CalDAV-Zugangsdaten werden nur über eine HTTPS-Adresse übertragen. '
-      + 'Für einen isolierten LAN-Test müssen CALENDAR_ALLOW_PRIVATE_HOSTS=true und CALENDAR_ALLOW_INSECURE_HTTP=true bewusst gesetzt werden.',
+      'CalDAV sign-in details are only sent to an HTTPS address. '
+      + 'To use HTTP inside your home network, set CALENDAR_ALLOW_PRIVATE_HOSTS=true and CALENDAR_ALLOW_INSECURE_HTTP=true.',
       400
     );
   }
   if (url.username || url.password || url.hash) {
-    throw failure('Die CalDAV-Adresse darf keine Zugangsdaten oder Anker enthalten.', 400);
+    throw failure('The CalDAV address must not contain sign-in details or anchors.', 400);
   }
   return url;
 }
@@ -102,7 +102,7 @@ async function validateTarget(url) {
     const target = await resolvePinnedTarget(url, { isBlocked: privateAddress });
     if (url.protocol === 'http:' && process.env.NODE_ENV !== 'test'
       && (!insecureLocalHttpAllowed() || !target.addresses.every(entry => privateLanAddress(entry.address)))) {
-      throw failure('Unverschlüsseltes CalDAV ist nur für eine bewusst freigegebene private LAN-Adresse erlaubt.', 400);
+      throw failure('Unencrypted CalDAV is only allowed for a private home network address that you have approved.', 400);
     }
     return target;
   } catch (error) {
@@ -110,13 +110,13 @@ async function validateTarget(url) {
     if (error?.code === 'PINNED_TARGET_BLOCKED') {
       throw failure(
         process.env.CALENDAR_ALLOW_PRIVATE_HOSTS === 'true'
-          ? 'Die CalDAV-Adresse zeigt auf eine gesperrte Geräteadresse.'
-          : 'Lokale CalDAV-Adressen sind aus Sicherheitsgründen gesperrt. Für einen bewusst lokal betriebenen Kalender kann CALENDAR_ALLOW_PRIVATE_HOSTS=true gesetzt werden.',
+          ? 'The CalDAV address points to a blocked device address.'
+          : 'Local CalDAV addresses are blocked for security. For a calendar inside your home network, set CALENDAR_ALLOW_PRIVATE_HOSTS=true.',
         400
       );
     }
     if (error?.code === 'PINNED_TARGET_NOT_FOUND') {
-      throw failure('Der CalDAV-Server konnte nicht gefunden werden.', 400);
+      throw failure('The CalDAV server could not be found.', 400);
     }
     throw error;
   }
@@ -125,7 +125,7 @@ async function validateTarget(url) {
 function requirePinnedTarget(target) {
   if (!target?.address) {
     throw failure(
-      'Die CalDAV-Adresse konnte nicht sicher aufgelöst werden.',
+      'The CalDAV address could not be resolved safely.',
       502
     );
   }
@@ -135,7 +135,7 @@ function requirePinnedTarget(target) {
 async function readText(response) {
   const announced = Number(response.headers.get('content-length') || 0);
   if (announced > MAX_RESPONSE_BYTES) {
-    throw failure('Die Antwort des CalDAV-Servers ist zu groß.', 413);
+    throw failure('The CalDAV server\'s response is too large.', 413);
   }
   if (!response.body) return '';
   const reader = response.body.getReader();
@@ -147,7 +147,7 @@ async function readText(response) {
     size += value.byteLength;
     if (size > MAX_RESPONSE_BYTES) {
       await reader.cancel();
-      throw failure('Die Antwort des CalDAV-Servers ist zu groß.', 413);
+      throw failure('The CalDAV server\'s response is too large.', 413);
     }
     chunks.push(Buffer.from(value));
   }
@@ -229,7 +229,7 @@ async function synologyCurlDavRequest(
         size += chunk.length;
         if (size > MAX_RESPONSE_BYTES + 100) {
           child.kill();
-          reject(failure('Die Antwort des CalDAV-Servers ist zu groß.', 413));
+          reject(failure('The CalDAV server\'s response is too large.', 413));
           return;
         }
         chunks.push(chunk);
@@ -238,7 +238,7 @@ async function synologyCurlDavRequest(
       child.once('error', error => reject(error));
       child.once('close', code => {
         if (code !== 0) {
-          reject(new Error(stderr.trim() || 'Der Synology-CalDAV-Abruf ist fehlgeschlagen.'));
+          reject(new Error(stderr.trim() || 'The Synology CalDAV request failed.'));
           return;
         }
         resolve(Buffer.concat(chunks).toString('utf8'));
@@ -246,7 +246,7 @@ async function synologyCurlDavRequest(
       child.stdin.end(`user = "${curlConfigValue(username)}:${curlConfigValue(password)}"\n`);
     });
     const marker = output.lastIndexOf(SYNLOGY_CURL_MARKER);
-    if (marker < 0) throw new Error('Der Synology-CalDAV-Abruf lieferte keinen Status.');
+    if (marker < 0) throw new Error('The Synology CalDAV request returned no status.');
     return {
       status: Number(output.slice(marker + SYNLOGY_CURL_MARKER.length).trim()),
       body: output.slice(0, marker).replace(/\n$/, '')
@@ -263,8 +263,8 @@ function successfulDavStatus(status) {
 function synologyStatusFailure(status) {
   return failure(
     status === 401 || status === 403
-      ? 'CalDAV hat Benutzername oder Passwort abgelehnt.'
-      : `Der CalDAV-Server antwortet mit HTTP ${status}.`
+      ? 'CalDAV rejected the username or password.'
+      : `The CalDAV server replied with HTTP ${status}.`
   );
 }
 
@@ -273,7 +273,7 @@ export function synologyCalendarUrlsFromMultistatus(xml, baseUrl) {
   try {
     parsed = XML.parse(xml);
   } catch {
-    throw failure('Synology hat keine lesbare Kalenderliste gesendet.', 422);
+    throw failure('Synology did not send a readable calendar list.', 422);
   }
   const root = parsed.multistatus || parsed['d:multistatus'];
   const urls = [];
@@ -310,7 +310,7 @@ async function discoverSynologyCalendars(baseUrl, username, password, target) {
   if (!successfulDavStatus(response.status)) throw synologyStatusFailure(response.status);
   const urls = synologyCalendarUrlsFromMultistatus(response.body, homeUrl);
   if (!urls.length) {
-    throw failure('Im Synology-Konto wurde kein lesbarer Kalender gefunden.', 422);
+    throw failure('No readable calendar was found in the Synology account.', 422);
   }
   return urls;
 }
@@ -340,16 +340,16 @@ export async function calDavRequest(
   try {
     url = new URL(String(pathname || ''), baseUrl);
   } catch {
-    throw failure('Der CalDAV-Pfad ist ungültig.', 400);
+    throw failure('The CalDAV path is invalid.', 400);
   }
   if (url.origin !== baseUrl.origin) {
-    throw failure('CalDAV-Verweise dürfen den verbundenen Server nicht verlassen.', 400);
+    throw failure('CalDAV links must stay on the connected server.', 400);
   }
   const target = await validateTarget(url);
   const user = String(connection.username || '').trim();
   const secret = String(connection.password || '');
   if (!user || !secret) {
-    throw failure('Für CalDAV werden Benutzername und App-Passwort benötigt.', 400);
+    throw failure('CalDAV needs a username and an app password.', 400);
   }
   let request;
   try {
@@ -388,12 +388,12 @@ export async function calDavRequest(
     }
     if (!expectedStatuses.includes(response.status)) {
       const message = response.status === 401 || response.status === 403
-        ? 'CalDAV hat Benutzername oder Passwort abgelehnt.'
+        ? 'CalDAV rejected the username or password.'
         : response.status === 404
-          ? 'Der CalDAV-Termin wurde nicht gefunden.'
+          ? 'The CalDAV event was not found.'
           : response.status === 412
-            ? 'Der CalDAV-Termin wurde gleichzeitig auf einem anderen Gerät geändert.'
-            : `Der CalDAV-Server antwortet mit HTTP ${response.status}.`;
+            ? 'The CalDAV event was changed on another device at the same time.'
+            : `The CalDAV server replied with HTTP ${response.status}.`;
       const error = failure(
         message,
         response.status === 404
@@ -416,15 +416,15 @@ export function calDavFetchErrorMessage(error) {
     .filter(Boolean)
     .map(code => String(code).toUpperCase());
   if (codes.some(code => code.includes('ALTNAME') || code.includes('HOSTNAME'))) {
-    return 'Das HTTPS-Zertifikat passt nicht zur CalDAV-Adresse. Bitte einen Servernamen verwenden, der im Zertifikat enthalten ist.';
+    return 'The HTTPS certificate does not match the CalDAV address. Please use a server name that is in the certificate.';
   }
   if (codes.some(code => code.includes('CERT') || code.includes('TLS') || code.includes('UNABLE_TO_VERIFY'))) {
-    return 'Das HTTPS-Zertifikat des CalDAV-Servers wird nicht vertraut. Bitte ein gültiges Zertifikat oder eine im System vertrauenswürdige eigene Zertifizierungsstelle verwenden.';
+    return 'The CalDAV server\'s HTTPS certificate is not trusted. Please use a valid certificate or a certificate authority that this system trusts.';
   }
   if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
-    return 'Der CalDAV-Server hat nicht rechtzeitig geantwortet.';
+    return 'The CalDAV server did not reply in time.';
   }
-  return 'Der CalDAV-Server ist unter dieser Adresse gerade nicht erreichbar.';
+  return 'The CalDAV server cannot be reached at this address right now.';
 }
 
 function calendarDataFromMultistatus(xml, { allowEmpty = false } = {}) {
@@ -432,11 +432,11 @@ function calendarDataFromMultistatus(xml, { allowEmpty = false } = {}) {
   try {
     parsed = XML.parse(xml);
   } catch {
-    throw failure('Der CalDAV-Server hat keine lesbare Kalenderantwort gesendet.', 422);
+    throw failure('The CalDAV server did not send a readable calendar response.', 422);
   }
   const root = parsed.multistatus || parsed['d:multistatus'];
   if (!root) {
-    throw failure('Der CalDAV-Server hat keine lesbare Kalenderantwort gesendet.', 422);
+    throw failure('The CalDAV server did not send a readable calendar response.', 422);
   }
   const data = [];
   for (const response of asArray(root?.response)) {
@@ -448,7 +448,7 @@ function calendarDataFromMultistatus(xml, { allowEmpty = false } = {}) {
     }
   }
   if (!data.length && !allowEmpty) {
-    throw failure('Der CalDAV-Server hat keine lesbaren Termine geliefert. Bitte die URL eines einzelnen Kalenders verwenden.', 422);
+    throw failure('The CalDAV server returned no readable events. Please use the address of a single calendar.', 422);
   }
   return data;
 }
@@ -461,7 +461,7 @@ export async function fetchCalDavEvents(
   const user = String(username || '').trim();
   const secret = String(password || '');
   if (!user || !secret) {
-    throw failure('Für CalDAV werden Benutzername und App-Passwort benötigt.', 400);
+    throw failure('CalDAV needs a username and an app password.', 400);
   }
   const target = await validateTarget(url);
   const body = calendarQueryBody();
@@ -505,7 +505,7 @@ export async function fetchCalDavEvents(
       if (events.length >= maxEvents) break;
     }
     if (!readableCalendars) {
-      throw firstCalendarError || failure('Im Synology-Konto wurde kein lesbarer Kalender gefunden.', 422);
+      throw firstCalendarError || failure('No readable calendar was found in the Synology account.', 422);
     }
     return events.slice(0, maxEvents);
   }
@@ -556,8 +556,8 @@ export async function fetchCalDavEvents(
         return events.slice(0, maxEvents);
       }
       const message = response.status === 401 || response.status === 403
-        ? 'CalDAV hat Benutzername oder Passwort abgelehnt.'
-        : `Der CalDAV-Server antwortet mit HTTP ${response.status}.`;
+        ? 'CalDAV rejected the username or password.'
+        : `The CalDAV server replied with HTTP ${response.status}.`;
       throw failure(message);
     }
     const documents = calendarDataFromMultistatus(await readText(response));

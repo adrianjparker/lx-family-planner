@@ -91,7 +91,7 @@ function metaImage(html) {
 async function responseTextLimited(response) {
   const declaredLength = Number(response.headers.get('content-length') || 0);
   if (declaredLength > MAX_HTML_BYTES) {
-    throw new Error('Die Medienseite ist für eine Vorschau zu groß.');
+    throw new Error('The media page is too large for a preview.');
   }
   if (!response.body?.getReader) {
     const text = await response.text();

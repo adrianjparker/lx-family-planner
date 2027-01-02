@@ -33,11 +33,6 @@
     "location": "Location",
     "name": "Name"
   },
-  "language": {
-    "label": "Language",
-    "title": "Choose language",
-    "choose": "Choose the interface language"
-  },
   "birthdays": {
     "eventTitle": "🎂 It's {{name}}'s birthday",
     "location": "Family",

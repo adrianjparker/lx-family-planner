@@ -49,15 +49,15 @@ export function birthdayEventsForMembers(
       const date = birthdayDateForYear(birthDate, year);
       events.push({
         id: `birthday-${member.id}-${year}`,
-        title: `🎂 ${member.name} hat Geburtstag`,
+        title: `🎂 It's ${member.name}'s birthday`,
         date,
         time: '',
         allDay: true,
         endDate: '',
         memberId: 'all',
         memberIds: [],
-        location: 'Familie',
-        notes: `${member.name} wird ${Math.max(0, year - birthYear)} Jahre alt.`,
+        location: 'Family',
+        notes: `${member.name} turns ${Math.max(0, year - birthYear)}.`,
         reminders: [...BIRTHDAY_REMINDERS],
         household: 'familie',
         color: member.color || '#d87058',
@@ -66,7 +66,7 @@ export function birthdayEventsForMembers(
         birthdayAge: Math.max(0, year - birthYear),
         isBirthday: true,
         readOnly: true,
-        sourceName: 'Familiengeburtstag'
+        sourceName: 'Family birthday'
       });
     }
   }
@@ -85,7 +85,7 @@ export function birthdayEventCopy(event, t) {
   const name = String(event.birthdayMemberName || '').trim() ||
     String(event.title || '')
       .replace(/^🎂\s*/, '')
-      .replace(/\s+hat Geburtstag$/, '')
+      .replace(/^It's (.+)'s birthday$/, '$1')
       .trim();
   return {
     title: t('common:birthdays.eventTitle', { name }),

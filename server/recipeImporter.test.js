@@ -172,7 +172,7 @@ test('incomplete Facebook captions stay editable and explain missing steps', () 
     '250 ml Milch'
   ]);
   assert.deepEqual(result.recipe.instructions, []);
-  assert.match(result.warnings.join(' '), /Zubereitung/);
+  assert.match(result.warnings.join(' '), /method/);
 });
 
 test('recipes shared as formatted text from another app become review drafts', () => {

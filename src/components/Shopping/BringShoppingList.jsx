@@ -114,10 +114,8 @@ function rankMatch(item, query) {
 }
 
 export default function BringShoppingList() {
-  const { t, i18n } = useTranslation('shopping');
-  const personalFavorites = i18n.language?.startsWith('en')
-    ? PERSONAL_FAVORITES.en
-    : PERSONAL_FAVORITES.de;
+  const { t } = useTranslation('shopping');
+  const personalFavorites = PERSONAL_FAVORITES.en;
   const {
     shoppingItems,
     toggleShoppingSelected,

@@ -11,6 +11,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { getActiveLocale } from '../../utils/formatting';
 import { plannerApiRequest } from '../../utils/apiConfig';
 
 const TYPE_META = {
@@ -37,7 +38,7 @@ function recordTitle(record) {
 }
 
 export default function RecycleBinSettings() {
-  const { t, i18n } = useTranslation('adminCloud');
+  const { t } = useTranslation('adminCloud');
   const [records, setRecords] = useState([]);
   const [retentionDays, setRetentionDays] = useState(30);
   const [loading, setLoading] = useState(true);
@@ -146,11 +147,11 @@ export default function RecycleBinSettings() {
                   <strong>{recordTitle(entry.record)}</strong>
                   <small>
                     {t(`recycleBin.types.${meta.label}`)} · {t('recycleBin.deletedAt', {
-                      date: new Date(entry.deletedAt).toLocaleString(i18n.language)
+                      date: new Date(entry.deletedAt).toLocaleString(getActiveLocale())
                     })}
                   </small>
                   <em>{t('recycleBin.expiresAt', {
-                    date: new Date(entry.expiresAt).toLocaleDateString(i18n.language)
+                    date: new Date(entry.expiresAt).toLocaleDateString(getActiveLocale())
                   })}</em>
                 </div>
                 <div className="recycle-bin-record-actions">

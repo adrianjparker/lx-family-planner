@@ -25,19 +25,19 @@ const SOCIAL_CAPTION_MAX_LENGTH = 12_000;
 // Import messages by translation key (server/locales: recipeImport.*). The
 // importer itself stays language-neutral; the API localizes known messages.
 const RECIPE_IMPORT_MESSAGES = {
-  linkIncomplete: 'Bitte gib einen vollständigen Rezept-Link ein.',
-  httpsRequired: 'Rezept-Links müssen mit https:// beginnen.',
-  notFound: 'Die Rezeptseite konnte nicht gefunden werden.',
-  noAnswer: 'Die Rezeptseite antwortet gerade nicht.',
-  blocked: 'Die Rezeptseite blockiert den automatischen Import.',
-  noRecipe: 'Auf dieser Seite wurden keine lesbaren Rezeptdaten gefunden. Unterstützt werden Schema.org- und h-recipe-Seiten.',
-  facebookReview: 'Aus einem Facebook-Beitrag übernommen. Bitte Zutaten und Zubereitung vor dem Speichern prüfen.',
-  facebookNoCaption: 'Facebook hat nur den Reel-Link geliefert oder verlangt eine Anmeldung. Teile das Reel direkt über die Android-App; wenn Facebook die Beschreibung mitsendet, erstellt LX daraus einen prüfbaren Entwurf.',
-  instagramReview: 'Aus einem Instagram-Beitrag übernommen. Bitte Zutaten und Zubereitung vor dem Speichern prüfen.',
-  instagramNoCaption: 'Instagram gibt den Text dieses Beitrags nicht ohne Anmeldung heraus. Kopiere die Beschreibung aus Instagram, füge sie im Textfeld unter dem Link ein und starte den Import erneut.',
-  instagramNoRecipe: 'In diesem Instagram-Beitrag wurden keine Zutaten erkannt. Kopiere die vollständige Beschreibung in das Textfeld unter dem Link oder lege das Gericht von Hand an.',
-  noIngredients: 'In der Beschreibung wurde keine eindeutige Zutatenliste erkannt.',
-  noMethod: 'Die Zubereitung steht offenbar nur im Reel und muss ergänzt werden.'
+  linkIncomplete: "Please enter a complete recipe link.",
+  httpsRequired: "Recipe links must start with https://.",
+  notFound: "The recipe page could not be found.",
+  noAnswer: "The recipe page is not responding right now.",
+  blocked: "The recipe page blocks automatic import.",
+  noRecipe: "No readable recipe was found on this page. You can still add the meal by hand.",
+  facebookReview: "Taken from a Facebook post. Please check the ingredients and method before saving.",
+  facebookNoCaption: "Facebook only gave us the link, or wants you to log in. Copy the caption into the text box under the link and try again.",
+  instagramReview: "Taken from an Instagram post. Please check the ingredients and method before saving.",
+  instagramNoCaption: "Instagram does not share this post's text without a login. Copy the caption from Instagram, paste it into the text box under the link and import again.",
+  instagramNoRecipe: "No ingredients were found in this Instagram post. Paste the full caption into the text box under the link, or add the meal by hand.",
+  noIngredients: "No clear ingredients list was found in the caption.",
+  noMethod: "The method seems to be only in the video and needs to be added."
 };
 const RECIPE_IMPORT_MESSAGE_KEYS = new Map(
   Object.entries(RECIPE_IMPORT_MESSAGES).map(([key, message]) => [message, key])
@@ -269,13 +269,13 @@ export function extractSharedRecipeDraft(
     return null;
   }
   const warnings = [
-    'Aus einer anderen Rezept-App übernommen. Bitte Zutaten und Zubereitung vor dem Speichern kurz prüfen.'
+    'Taken from another recipe app. Please check the ingredients and method before saving.'
   ];
   if (!sections.ingredients.length) {
-    warnings.push('Im geteilten Text wurde keine eindeutige Zutatenliste erkannt.');
+    warnings.push('No clear ingredient list was found in the shared text.');
   }
   if (!sections.instructions.length) {
-    warnings.push('Im geteilten Text wurde keine eindeutige Zubereitung erkannt.');
+    warnings.push('No clear method was found in the shared text.');
   }
   return {
     recipe: {
@@ -357,7 +357,7 @@ export function normalizeRecipeImportUrl(value) {
   }
   if (url.username || url.password) {
     throw recipeError(
-      'Zugangsdaten dürfen nicht direkt im Rezept-Link stehen.',
+      'Recipe links must not contain sign-in details.',
       400
     );
   }
@@ -374,7 +374,7 @@ async function fetchPublicTarget(url, options) {
     }
     if (error?.code === 'PINNED_TARGET_BLOCKED') {
       throw recipeError(
-        'Lokale und private Netzwerkadressen sind beim Rezeptimport nicht erlaubt.',
+        'Local and private network addresses are not allowed for recipe imports.',
         400
       );
     }
@@ -394,7 +394,7 @@ async function fetchRecipeResponse(url, options, unavailableMessage) {
 async function readLimitedHtml(response) {
   const announcedLength = Number(response.headers.get('content-length') || 0);
   if (announcedLength > RECIPE_MAX_BYTES) {
-    throw recipeError('Die Rezeptseite ist größer als 3 MB.', 413);
+    throw recipeError('The recipe page is larger than 3 MB.', 413);
   }
   if (!response.body) return '';
   const reader = response.body.getReader();
@@ -406,7 +406,7 @@ async function readLimitedHtml(response) {
     total += value.byteLength;
     if (total > RECIPE_MAX_BYTES) {
       await reader.cancel();
-      throw recipeError('Die Rezeptseite ist größer als 3 MB.', 413);
+      throw recipeError('The recipe page is larger than 3 MB.', 413);
     }
     chunks.push(Buffer.from(value));
   }
@@ -416,7 +416,7 @@ async function readLimitedHtml(response) {
 async function readLimitedBytes(response, limit) {
   const announcedLength = Number(response.headers.get('content-length') || 0);
   if (announcedLength > limit) {
-    throw recipeError('Das Rezeptbild ist größer als 3 MB.', 413);
+    throw recipeError('The recipe picture is larger than 3 MB.', 413);
   }
   if (!response.body) return Buffer.alloc(0);
   const reader = response.body.getReader();
@@ -428,7 +428,7 @@ async function readLimitedBytes(response, limit) {
     total += value.byteLength;
     if (total > limit) {
       await reader.cancel();
-      throw recipeError('Das Rezeptbild ist größer als 3 MB.', 413);
+      throw recipeError('The recipe picture is larger than 3 MB.', 413);
     }
     chunks.push(Buffer.from(value));
   }
@@ -453,7 +453,7 @@ async function fetchRecipePage(rawUrl) {
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         const location = response.headers.get('location');
         if (!location || redirect === 3) {
-          throw recipeError('Der Rezept-Link leitet zu oft weiter.', 502);
+          throw recipeError('The recipe link redirects too many times.', 502);
         }
         url = normalizeRecipeImportUrl(new URL(location, url).toString());
         continue;
@@ -462,13 +462,13 @@ async function fetchRecipePage(rawUrl) {
         throw recipeError(
           response.status === 401 || response.status === 403
             ? RECIPE_IMPORT_MESSAGES.blocked
-            : `Die Rezeptseite meldet Fehler ${response.status}.`,
+            : `The recipe page reported error ${response.status}.`,
           502
         );
       }
       const contentType = response.headers.get('content-type') || '';
       if (contentType && !/html|xhtml/i.test(contentType)) {
-        throw recipeError('Unter diesem Link wurde keine Rezeptseite gefunden.');
+        throw recipeError('No recipe page was found at this link.');
       }
       return {
         html: await readLimitedHtml(response),
@@ -478,7 +478,7 @@ async function fetchRecipePage(rawUrl) {
       await closePinnedResponse(request);
     }
   }
-  throw recipeError('Die Rezeptseite konnte nicht geladen werden.', 502);
+  throw recipeError('The recipe page could not be loaded.', 502);
 }
 
 async function fetchRecipeImage(rawUrl) {
@@ -492,26 +492,26 @@ async function fetchRecipeImage(rawUrl) {
         'user-agent':
           'Mozilla/5.0 (compatible; LX-Family-Planner/2.0; +private-recipe-import)'
       }
-    }, 'Das Rezeptbild antwortet gerade nicht.');
+    }, 'The recipe picture is not responding right now.');
     try {
       const response = request.response;
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         const location = response.headers.get('location');
         if (!location || redirect === 3) {
-          throw recipeError('Das Rezeptbild leitet zu oft weiter.', 502);
+          throw recipeError('The recipe picture redirects too many times.', 502);
         }
         url = normalizeRecipeImportUrl(new URL(location, url).toString());
         continue;
       }
       if (!response.ok) {
-        throw recipeError(`Das Rezeptbild meldet Fehler ${response.status}.`, 502);
+        throw recipeError(`The recipe picture reported error ${response.status}.`, 502);
       }
       const contentType = String(response.headers.get('content-type') || '')
         .split(';')[0]
         .trim()
         .toLowerCase();
       if (!RECIPE_IMAGE_TYPES.has(contentType)) {
-        throw recipeError('Die Vorschau ist keine unterstützte Bilddatei.', 422);
+        throw recipeError('The preview is not a supported picture file.', 422);
       }
       const bytes = await readLimitedBytes(response, RECIPE_IMAGE_MAX_BYTES);
       if (!bytes.length) return '';
@@ -771,7 +771,7 @@ function extractPinterestDescriptionRecipe($) {
       : [description],
     importWarning: instructionsText
       ? ''
-      : 'Pinterest hat nur Zutaten und Beschreibung geliefert. Bitte prüfe die Zubereitung.'
+      : 'Pinterest only provided ingredients and a description. Please check the method.'
   };
 }
 
@@ -983,7 +983,7 @@ export async function importRecipeFromUrl(rawUrl, shared = {}) {
         ...sharedFacebookDraft,
         warnings: [
           ...sharedFacebookDraft.warnings,
-          'Facebook hat das Vorschaubild blockiert; der geteilte Beschreibungstext wurde trotzdem übernommen.'
+          'Facebook blocked the preview picture. The shared description was still taken over.'
         ]
       };
     }
@@ -1039,7 +1039,7 @@ export async function importRecipeFromUrl(rawUrl, shared = {}) {
       throw recipeError(instagramMessage);
     }
     throw recipeError(
-      'Im öffentlichen Facebook-Reel wurden weder eine Zutatenliste noch eine verlinkte Rezeptseite gefunden. Video-Ton wird aus Datenschutz- und Stabilitätsgründen nicht ungefragt heruntergeladen.',
+      'The public Facebook reel has no ingredient list and no linked recipe page. LX does not download the video\'s sound without being asked.',
       422
     );
   }
@@ -1065,7 +1065,7 @@ export async function importRecipeFromUrl(rawUrl, shared = {}) {
 
   throw recipeError(
     isPinterestHost(firstPage.url.hostname)
-      ? 'Dieser Pinterest-Pin enthält kein vollständig lesbares Rezept und verweist auf keine öffentliche Rezeptseite.'
+      ? 'This Pinterest pin has no complete readable recipe and does not link to a public recipe page.'
       : RECIPE_IMPORT_MESSAGES.noRecipe,
     422
   );

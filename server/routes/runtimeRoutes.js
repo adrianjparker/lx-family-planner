@@ -61,8 +61,6 @@ function sha256ForFile(file) {
 export function registerRuntimeRoutes(app, {
   appVersion,
   appLanguage,
-  supportedLanguages,
-  normalizeRequestLanguage,
   publicAppUrl,
   isProduction,
   cleanText,
@@ -101,23 +99,15 @@ export function registerRuntimeRoutes(app, {
   app.get('/api/config', (_req, res) => {
     res.json({
       success: true,
-      language: appLanguage,
-      supportedLanguages
+      language: appLanguage
     });
   });
 
-  app.get('/manifest.json', (req, res) => {
-    const language =
-      normalizeRequestLanguage(req.headers['x-lx-language']) ||
-      normalizeRequestLanguage(req.headers['accept-language']) ||
-      appLanguage;
-    const fileName = `manifest.${language}.json`;
-    const manifestPath = [
-      path.join(projectRoot, 'dist', fileName),
-      path.join(projectRoot, 'public', fileName)
-    ].find(candidate => fs.existsSync(candidate));
+  app.get('/manifest.json', (_req, res) => {
+    const manifestPath = ['dist', 'public']
+      .map(folder => path.join(projectRoot, folder, 'manifest.json'))
+      .find(candidate => fs.existsSync(candidate));
     res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
-    res.append('Vary', 'Accept-Language');
     if (!manifestPath) return res.sendStatus(404);
     return res.sendFile(manifestPath, { dotfiles: 'allow' });
   });

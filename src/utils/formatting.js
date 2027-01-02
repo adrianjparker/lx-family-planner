@@ -1,14 +1,8 @@
-import i18n from '../i18n/index.js';
-
-// Zentrale Zuordnung von App-Sprache zu Formatierungs-Locale.
-const LOCALE_BY_LANGUAGE = {
-  de: 'de-DE',
-  en: 'en-GB',
-  zh: 'zh-CN'
-};
+// British dates, times and numbers on every screen.
+const APP_LOCALE = 'en-GB';
 
 export function getActiveLocale() {
-  return LOCALE_BY_LANGUAGE[i18n.language] || LOCALE_BY_LANGUAGE.de;
+  return APP_LOCALE;
 }
 
 export function formatDate(value, options = {}) {
