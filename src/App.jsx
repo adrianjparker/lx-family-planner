@@ -3,7 +3,6 @@ import { LoaderCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { FamilyProvider, useFamily } from './context/FamilyContext';
 import Header from './components/Header';
-import Navigation from './components/Navigation';
 import FamilyTreeModal from './components/FamilyTree/FamilyTreeModal';
 import ProfileModal from './components/ProfileModal';
 import QuickAddModal from './components/QuickAddModal';
@@ -262,7 +261,6 @@ function MainContent() {
         }
         onOpenFamilyTree={() => setIsFamilyTreeOpen(true)}
       />
-      <Navigation onOpenFamilyTree={() => setIsFamilyTreeOpen(true)} />
       <NotificationPermissionBanner />
 
       <main className="content-wrapper">

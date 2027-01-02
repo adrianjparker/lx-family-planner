@@ -54,7 +54,7 @@ test('CalDAV write transport uses Basic auth and stays on one server', async () 
     assert.deepEqual(methods, ['PUT', 'DELETE']);
     await assert.rejects(
       calDavRequest(connection, 'https://other.example/event.ics'),
-      /verbundenen Server nicht verlassen/
+      /stay on the connected server/
     );
   } finally {
     await new Promise(resolve => server.close(resolve));
@@ -108,7 +108,7 @@ END:VCALENDAR]]></c:calendar-data></d:prop><d:status>HTTP/1.1 200 OK</d:status><
 test('CalDAV rejects URLs that contain credentials', () => {
   assert.throws(
     () => normalizeCalDavUrl('https://user:secret@example.test/calendar'),
-    /darf keine Zugangsdaten/
+    /must not contain sign-in details/
   );
 });
 
@@ -122,7 +122,7 @@ test('CalDAV requires HTTPS outside the test environment', () => {
   try {
     assert.throws(
       () => normalizeCalDavUrl('http://calendar.example.test/calendar'),
-      /HTTPS-Adresse/
+      /HTTPS address/
     );
   } finally {
     if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
@@ -208,12 +208,12 @@ test('CalDAV explains certificate failures without suggesting insecure HTTP', ()
     calDavFetchErrorMessage({
       cause: { code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' }
     }),
-    /Zertifikat.*nicht vertraut/
+    /certificate is not trusted/
   );
   assert.match(
     calDavFetchErrorMessage({
       cause: { code: 'ERR_TLS_CERT_ALTNAME_INVALID' }
     }),
-    /passt nicht zur CalDAV-Adresse/
+    /does not match the CalDAV address/
   );
 });

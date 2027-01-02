@@ -164,11 +164,11 @@ test('WebDAV URLs und relative Pfade werden sicher normalisiert', () => {
   assert.equal(normalizeWebDavRelativePath(' Fotos\\2026 '), 'Fotos/2026');
   assert.throws(
     () => normalizeWebDavRelativePath('../andere-familie'),
-    /WebDAV-Pfad ist ungültig/
+    /WebDAV path is invalid/
   );
   assert.throws(
     () => normalizeWebDavBaseUrl('file:///etc/passwd'),
-    /http:\/\/ oder https:\/\//
+    /http:\/\/ or https:\/\//
   );
 });
 
@@ -214,6 +214,6 @@ test('WebDAV unterstützt Ordner, Upload, Download und Löschen', async () => {
 test('WebDAV-Zugangsdatenfehler werden verständlich gemeldet', async () => {
   await assert.rejects(
     inspectWebDav({ ...connection, password: 'falsch' }),
-    error => error.statusCode === 401 && /Passwort abgelehnt/.test(error.message)
+    error => error.statusCode === 401 && /rejected the username or password/.test(error.message)
   );
 });

@@ -24,7 +24,7 @@ const HIGHLIGHT_ICONS = {
 };
 
 export default function ReleaseNotesModal() {
-  const { t, i18n } = useTranslation('chrome');
+  const { t } = useTranslation('chrome');
   const { releaseNotes, acknowledgeReleaseNotes } = useFamily();
   const [isSaving, setIsSaving] = useState(false);
   const closeButtonRef = useRef(null);
@@ -55,12 +55,9 @@ export default function ReleaseNotesModal() {
 
   if (!releaseNotes) return null;
 
-  const language = String(i18n.resolvedLanguage || i18n.language || 'de')
-    .toLowerCase()
-    .split('-')[0];
   const localizedReleaseNotes = {
     ...releaseNotes,
-    ...(releaseNotes.localizations?.[language] || {})
+    ...(releaseNotes.localizations?.en || {})
   };
 
   return (

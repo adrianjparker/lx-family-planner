@@ -4,19 +4,13 @@ import { useTranslation } from 'react-i18next';
 import { APP_VERSION } from '../../appVersion';
 import { releaseNotesForVersion } from '../../../shared/releaseNotes.js';
 
-function languageCode(value) {
-  return String(value || 'de').toLowerCase().split('-')[0];
-}
-
 export default function ReleasePreviewCard() {
-  const { t, i18n } = useTranslation('auth');
+  const { t } = useTranslation('auth');
   const releaseNotes = useMemo(() => {
     const notes = releaseNotesForVersion(APP_VERSION);
-    const localized = notes.localizations?.[languageCode(
-      i18n.resolvedLanguage || i18n.language
-    )];
+    const localized = notes.localizations?.en;
     return { ...notes, ...(localized || {}) };
-  }, [i18n.language, i18n.resolvedLanguage]);
+  }, []);
 
   const highlights = (releaseNotes.highlights || []).slice(0, 2);
 

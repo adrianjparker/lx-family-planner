@@ -8,6 +8,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { getActiveLocale } from '../../utils/formatting';
 import { plannerApiRequest } from '../../utils/apiConfig';
 
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
@@ -19,7 +20,7 @@ function formattedSize(bytes) {
 }
 
 export default function DatabaseBackupSettings() {
-  const { t, i18n } = useTranslation('adminCloud');
+  const { t } = useTranslation('adminCloud');
   const [status, setStatus] = useState(null);
   const [settings, setSettings] = useState(null);
   const [busy, setBusy] = useState('');
@@ -250,7 +251,7 @@ export default function DatabaseBackupSettings() {
       {settings.lastBackupAt > 0 && (
         <p className="database-backup-last-run">
           {t('databaseBackup.lastBackup', {
-            date: new Date(settings.lastBackupAt).toLocaleString(i18n.language)
+            date: new Date(settings.lastBackupAt).toLocaleString(getActiveLocale())
           })}
         </p>
       )}
@@ -267,7 +268,7 @@ export default function DatabaseBackupSettings() {
         ) : status.backups.map(backup => (
           <article key={backup.fileName} className={!backup.verified ? 'is-invalid' : ''}>
             <span>
-              <strong>{new Date(backup.createdAt).toLocaleString(i18n.language)}</strong>
+              <strong>{new Date(backup.createdAt).toLocaleString(getActiveLocale())}</strong>
               <small>{formattedSize(backup.size)} · {backup.fileName}</small>
             </span>
             <b>
@@ -308,7 +309,7 @@ export default function DatabaseBackupSettings() {
               <span>{t('databaseBackup.confirmation')}</span>
               <input
                 value={confirmation}
-                placeholder="WIEDERHERSTELLEN"
+                placeholder="RESTORE"
                 onChange={event => setConfirmation(event.target.value)}
               />
             </label>
@@ -328,7 +329,7 @@ export default function DatabaseBackupSettings() {
                 disabled={
                   Boolean(busy) ||
                   !familyPassword ||
-                  confirmation !== 'WIEDERHERSTELLEN'
+                  confirmation !== 'RESTORE'
                 }
               >
                 <RotateCcw size={16} />

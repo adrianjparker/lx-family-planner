@@ -1222,19 +1222,19 @@ export function createPocketMoneyTransaction(
 ) {
   const existing = getMemberAuthRow(familyId, memberId);
   if (!existing || !['child', 'teen'].includes(existing.role)) {
-    const error = new Error('Das ausgewählte Kinderprofil wurde nicht gefunden.');
+    const error = new Error('The selected child profile was not found.');
     error.statusCode = 404;
     throw error;
   }
   const amountCents = Math.trunc(Number(transaction.amountCents || 0));
   const starCost = Math.max(0, Math.trunc(Number(transaction.starCost || 0)));
   if (!amountCents || Math.abs(amountCents) > 1_000_000) {
-    const error = new Error('Bitte einen gültigen Taschengeldbetrag eingeben.');
+    const error = new Error('Please enter a valid pocket money amount.');
     error.statusCode = 400;
     throw error;
   }
   if (starCost > Number(existing.stars || 0)) {
-    const error = new Error('Für diese Umwandlung fehlen noch Sterne.');
+    const error = new Error('There are not enough stars for this yet.');
     error.statusCode = 409;
     throw error;
   }
@@ -1468,10 +1468,10 @@ export function exportFamilyTransferData(familyId) {
       expiresAt: row.expires_at
     })),
     reconnectRequired: [
-      'Family Cloud und andere WebDAV-/Nextcloud-Verbindungen',
+      'Family Cloud and other WebDAV/Nextcloud connections',
       'CalDAV-Kalenderquellen',
-      'Home Assistant, Bring, Gotify und ntfy',
-      'Browser- und Android-Benachrichtigungen'
+      'Home Assistant, Bring, Gotify and ntfy',
+      'Browser and Android notifications'
     ]
   };
 }
@@ -1485,22 +1485,22 @@ export function importFamilyTransferData(payload) {
   const records = Array.isArray(payload?.records) ? payload.records : [];
   const recycled = Array.isArray(payload?.recycleBin) ? payload.recycleBin : [];
   if (!familyId || !familyName || !passwordHash.includes(':')) {
-    const error = new Error('Die Umzugsdatei enthält keine gültige Familie.');
+    const error = new Error('The move file does not contain a valid family.');
     error.statusCode = 400;
     throw error;
   }
   if (getFamily(familyId)) {
-    const error = new Error('Diese Familie ist auf diesem Server bereits vorhanden.');
+    const error = new Error('This family already exists on this server.');
     error.statusCode = 409;
     throw error;
   }
   if (!members.length || members.length > 50 || records.length > 100_000) {
-    const error = new Error('Die Umzugsdatei enthält zu viele oder keine gültigen Familieninhalte.');
+    const error = new Error('The move file contains too much or no valid family content.');
     error.statusCode = 400;
     throw error;
   }
   if (!members.some(member => ['adult', 'senior'].includes(member?.role))) {
-    const error = new Error('Die Umzugsdatei enthält kein Erwachsenenprofil.');
+    const error = new Error('The move file does not contain an adult profile.');
     error.statusCode = 400;
     throw error;
   }
@@ -1508,7 +1508,7 @@ export function importFamilyTransferData(payload) {
     !member?.id || database.prepare('SELECT 1 FROM members WHERE id = ?').get(member.id)
   );
   if (duplicateMember) {
-    const error = new Error('Ein Profil aus der Umzugsdatei existiert auf diesem Server bereits.');
+    const error = new Error('A profile from the move file already exists on this server.');
     error.statusCode = 409;
     throw error;
   }
@@ -1564,7 +1564,7 @@ export function importFamilyTransferData(payload) {
     `);
     records.forEach(row => {
       const record = parseTransferRecord(row?.type, row, familyId, familyId);
-      if (!record.id) throw new Error('Ein Eintrag der Umzugsdatei ist unvollständig.');
+      if (!record.id) throw new Error('An entry in the move file is incomplete.');
       insertRecord.run(familyId, String(row.type), record.id, record.dataJson, record.createdAt, record.updatedAt);
     });
 
@@ -2109,12 +2109,12 @@ export function createFamilyRelationshipRequest(
   requestedByMemberId
 ) {
   if (requesterFamilyId === targetFamilyId) {
-    const error = new Error('Eine Familie kann sich nicht selbst verknüpfen.');
+    const error = new Error('A family cannot link to itself.');
     error.statusCode = 400;
     throw error;
   }
   if (!getFamily(targetFamilyId)) {
-    const error = new Error('Die ausgewählte Familie wurde nicht gefunden.');
+    const error = new Error('The selected family was not found.');
     error.statusCode = 404;
     throw error;
   }
@@ -2138,8 +2138,8 @@ export function createFamilyRelationshipRequest(
   if (existing && existing.status !== 'declined') {
     const error = new Error(
       existing.status === 'accepted'
-        ? 'Diese Familien sind bereits verknüpft.'
-        : 'Zwischen diesen Familien wartet bereits eine Anfrage.'
+        ? 'These families are already linked.'
+        : 'A request between these families is already waiting.'
     );
     error.statusCode = 409;
     throw error;
@@ -2364,7 +2364,7 @@ export function createFamilyLetter(
         .get(replyToId, senderFamilyId, senderFamilyId)
     : null;
   if (replyToId && !reply) {
-    const error = new Error('Der beantwortete Brief wurde nicht gefunden.');
+    const error = new Error('The letter being answered was not found.');
     error.statusCode = 404;
     throw error;
   }
@@ -2547,7 +2547,7 @@ export function createFamilyChatGuestInvite(
     `)
     .get(relationshipId, hostFamilyId, hostFamilyId);
   if (!relationship) {
-    const error = new Error('Diese Familienverbindung ist nicht aktiv.');
+    const error = new Error('This family link is not active.');
     error.statusCode = 404;
     throw error;
   }
@@ -2562,7 +2562,7 @@ export function createFamilyChatGuestInvite(
     !['adult', 'senior'].includes(guestMember.role)
   ) {
     const error = new Error(
-      'Als Chatgast können nur erwachsene Kontoprofile eingeladen werden.'
+      'Only adult profiles can be invited as chat guests.'
     );
     error.statusCode = 400;
     throw error;
@@ -2579,8 +2579,8 @@ export function createFamilyChatGuestInvite(
   if (existing && ['pending', 'accepted'].includes(existing.status)) {
     const error = new Error(
       existing.status === 'accepted'
-        ? 'Dieses Profil ist bereits im Familienchat.'
-        : 'Für dieses Profil wartet bereits eine Einladung.'
+        ? 'This profile is already in the family chat.'
+        : 'An invitation for this profile is already waiting.'
     );
     error.statusCode = 409;
     throw error;
@@ -2746,7 +2746,7 @@ export function createSharedFamilyEvent(
     )
   ].slice(0, 12);
   if (!recipients.length) {
-    const error = new Error('Wähle mindestens eine verbundene Familie aus.');
+    const error = new Error('Choose at least one linked family.');
     error.statusCode = 400;
     throw error;
   }
@@ -2759,7 +2759,7 @@ export function createSharedFamilyEvent(
       )
     ) {
       const error = new Error(
-        'Eine ausgewählte Familie hat gemeinsame Termine nicht freigegeben.'
+        'One of the selected families has not allowed shared events.'
       );
       error.statusCode = 403;
       throw error;
@@ -3033,7 +3033,7 @@ export function savePushSubscription({
   memberId,
   endpoint,
   keys,
-  deviceName = 'Dieses Gerät',
+  deviceName = 'This device',
   preferences = {}
 }) {
   const now = Date.now();
@@ -3786,12 +3786,12 @@ export function createNextcloudCalendarTarget(familyId, target = {}) {
   const calendarHref = String(target.calendarHref || '').trim();
   const secretEncrypted = String(target.secretEncrypted || '');
   if (!getMember(familyId, memberId)) {
-    throw new Error('Das Familienmitglied ist ungültig.');
+    throw new Error('The family member is invalid.');
   }
-  if (!calendarHref) throw new Error('Der Kalender fehlt.');
-  if (!secretEncrypted) throw new Error('Das verschlüsselte App-Passwort fehlt.');
+  if (!calendarHref) throw new Error('The calendar is missing.');
+  if (!secretEncrypted) throw new Error('The encrypted app password is missing.');
   if (listNextcloudCalendarTargets(familyId).some(item => item.memberId === memberId)) {
-    throw new Error('Für dieses Familienmitglied besteht bereits ein Kalenderziel.');
+    throw new Error('This family member already has a calendar target.');
   }
 
   const id = `nextcloud-calendar-target-${randomUUID()}`;
@@ -3807,7 +3807,7 @@ export function createNextcloudCalendarTarget(familyId, target = {}) {
       id,
       familyId,
       memberId,
-      String(target.name || 'Persönlicher Kalender').trim(),
+      String(target.name || 'Personal calendar').trim(),
       calendarHref,
       secretEncrypted,
       target.enabled === false ? 0 : 1,
@@ -3829,13 +3829,13 @@ export function updateNextcloudCalendarTarget(
   if (!existing) return null;
   const memberId = String(changes.memberId ?? existing.memberId).trim();
   if (!getMember(familyId, memberId)) {
-    throw new Error('Das Familienmitglied ist ungültig.');
+    throw new Error('The family member is invalid.');
   }
   if (
     memberId !== existing.memberId &&
     listNextcloudCalendarTargets(familyId).some(item => item.memberId === memberId)
   ) {
-    throw new Error('Für dieses Familienmitglied besteht bereits ein Kalenderziel.');
+    throw new Error('This family member already has a calendar target.');
   }
   const updated = {
     ...existing,
@@ -3845,9 +3845,9 @@ export function updateNextcloudCalendarTarget(
     secretEncrypted: String(changes.secretEncrypted ?? existing.secretEncrypted),
     updatedAt: Date.now()
   };
-  if (!updated.calendarHref) throw new Error('Der Kalender fehlt.');
+  if (!updated.calendarHref) throw new Error('The calendar is missing.');
   if (!updated.secretEncrypted) {
-    throw new Error('Das verschlüsselte App-Passwort fehlt.');
+    throw new Error('The encrypted app password is missing.');
   }
 
   database
@@ -3860,7 +3860,7 @@ export function updateNextcloudCalendarTarget(
     `)
     .run(
       updated.memberId,
-      String(updated.name || 'Persönlicher Kalender').trim(),
+      String(updated.name || 'Personal calendar').trim(),
       updated.calendarHref,
       updated.secretEncrypted,
       updated.enabled === false ? 0 : 1,
@@ -4425,7 +4425,7 @@ export function redeemRewardRecord(familyId, rewardId, memberId) {
     if (!reward || !memberRow) return null;
     const cost = Math.max(0, Number(reward.costStars || 0));
     if (Number(memberRow.stars || 0) < cost) {
-      const error = new Error('Nicht genügend Sterne');
+      const error = new Error('Not enough stars');
       error.translationKey = 'errors.insufficientStars';
       error.statusCode = 409;
       throw error;

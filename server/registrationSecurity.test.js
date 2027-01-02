@@ -29,21 +29,11 @@ const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
 test('public login copy never suggests a concrete family account', () => {
   const projectRoot = path.resolve(import.meta.dirname, '..');
-  const german = JSON.parse(
-    fs.readFileSync(
-      path.join(projectRoot, 'src', 'i18n', 'locales', 'de', 'auth.json'),
-      'utf8'
-    )
-  );
   const english = JSON.parse(
     fs.readFileSync(
       path.join(projectRoot, 'src', 'i18n', 'locales', 'en', 'auth.json'),
       'utf8'
     )
-  );
-  assert.equal(
-    german.login.familyStep.familyNamePlaceholder,
-    'Familienname eingeben'
   );
   assert.equal(
     english.login.familyStep.familyNamePlaceholder,
@@ -137,5 +127,5 @@ test('default registration admits only the first family and never exposes names'
     },
     401
   );
-  assert.equal(rejected.body.error, 'Familie oder Passwort ist nicht korrekt.');
+  assert.equal(rejected.body.error, 'Family or password is incorrect.');
 });

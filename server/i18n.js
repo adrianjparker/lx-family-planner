@@ -1,5 +1,5 @@
 // Leichtgewichtige Server-Übersetzung ohne Zusatzabhängigkeiten.
-// Die Sprache ist pro Installation fest (APP_LANGUAGE), daher genügt
+// Die Installation ist einsprachig (Englisch), daher genügt
 // ein einfacher Katalog-Lookup mit {{platzhalter}}-Interpolation und
 // _one/_other-Pluralformen wie bei i18next.
 import fs from 'node:fs';
@@ -42,9 +42,9 @@ function interpolate(template, vars) {
   );
 }
 
-export function createTranslator(language = 'de') {
+export function createTranslator(language = 'en') {
   const primary = loadCatalog(language);
-  const fallback = language === 'de' ? primary : loadCatalog('de');
+  const fallback = language === 'en' ? primary : loadCatalog('en');
 
   return function t(key, vars = {}) {
     let resolvedKey = key;

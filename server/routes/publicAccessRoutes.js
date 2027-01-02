@@ -58,7 +58,7 @@ export function registerPublicAccessRoutes(app, {
     if (countFamilies() !== 0) {
       return res.status(409).json({
         success: false,
-        error: 'Ein Familienumzug ist nur auf einem noch leeren LX-Server möglich.'
+        error: 'A family move only works on an LX server that is still empty.'
       });
     }
     const input = ensureObject(req.body);

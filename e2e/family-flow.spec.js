@@ -4,30 +4,30 @@ test('a new family can complete onboarding and open the calendar', async ({ page
   const familyName = `Browser Familie ${Date.now()}`;
 
   await page.goto('/');
-  await page.getByRole('button', { name: 'Neue Familie anlegen' }).click();
+  await page.getByRole('button', { name: 'Create a new family' }).click();
 
   await expect(
     page.getByText('http://127.0.0.1:4170', { exact: true })
   ).toBeVisible();
 
-  await page.getByLabel('Familienname').fill(familyName);
-  await page.getByLabel('Familienpasswort').fill('BrowserTest!2026');
-  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+  await page.getByLabel('Family name').fill(familyName);
+  await page.getByLabel('Family password').fill('BrowserTest!2026');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
 
   await page.getByLabel('Name').fill('Alex Browser');
-  await page.getByRole('button', { name: 'Weiter', exact: true }).click();
-  await page.getByRole('button', { name: 'Familienraum eröffnen' }).click();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Open family space' }).click();
 
   const releaseNotes = page.locator('.release-notes-layer');
   await expect(releaseNotes).toBeVisible();
   await releaseNotes.locator('.release-notes-confirm').click();
   await expect(releaseNotes).toBeHidden();
-  await page.getByRole('button', { name: 'Menü öffnen' }).click();
-  await page.getByRole('dialog', { name: 'Menü' })
-    .getByRole('button', { name: 'Kalender', exact: true })
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('dialog', { name: 'Menu' })
+    .getByRole('button', { name: 'Calendar', exact: true })
     .click();
   await expect(
-    page.getByRole('heading', { name: /kalender/i })
+    page.getByRole('heading', { name: /calendar/i })
   ).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -44,12 +44,12 @@ test('a new family can complete onboarding and open the calendar', async ({ page
   await expect.poll(() => page.locator('.app-header').evaluate(
     element => Math.round(element.getBoundingClientRect().top)
   )).toBe(0);
-  await page.getByRole('button', { name: 'Menü öffnen' }).click();
+  await page.getByRole('button', { name: 'Open menu' }).click();
   await expect(
-    page.getByRole('dialog', { name: 'Menü' })
+    page.getByRole('dialog', { name: 'Menu' })
   ).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('position', 'fixed');
-  await page.getByRole('button', { name: 'Schließen' }).click();
+  await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
 
   // Reference viewport from the reported iPhone 17 Pro Max Safari issue.
@@ -82,10 +82,10 @@ test('a new family can complete onboarding and open the calendar', async ({ page
   expect(created.ok).toBe(true);
   await page.goto('/?view=calendar');
   await page.getByRole('button', {
-    name: 'Termin Mobiler Dialog-Test öffnen'
+    name: 'Open event Mobiler Dialog-Test'
   }).click();
   const dialog = page.getByRole('dialog', {
-    name: 'Termin bearbeiten'
+    name: 'Edit event'
   });
   await expect(dialog).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('position', 'fixed');
@@ -111,23 +111,23 @@ test('a new family can complete onboarding and open the calendar', async ({ page
   expect(viewportSafe.viewportHeight).toBe(956);
 
   await page.getByRole('button', {
-    name: 'Termin duplizieren',
+    name: 'Duplicate event',
     exact: true
   }).click();
-  await expect(dialog.getByLabel('Titel')).toHaveValue(
-    'Mobiler Dialog-Test – Kopie'
+  await expect(dialog.getByLabel('Title')).toHaveValue(
+    'Mobiler Dialog-Test — copy'
   );
 
-  await page.getByRole('button', { name: 'Abbrechen', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
   await page.goto('/?view=meals');
-  await page.getByRole('button', { name: 'Rezeptbuch (0)', exact: true }).click();
-  await page.getByRole('button', { name: 'Neues Rezept', exact: true }).click();
+  await page.getByRole('button', { name: 'Recipe book (0)', exact: true }).click();
+  await page.getByRole('button', { name: 'New recipe', exact: true }).click();
   await expect(
-    page.getByRole('button', { name: 'Bild auswählen', exact: true })
+    page.getByRole('button', { name: 'Choose image', exact: true })
   ).toBeVisible();
   await expect(
-    page.getByRole('button', { name: 'Foto aufnehmen', exact: true })
+    page.getByRole('button', { name: 'Take photo', exact: true })
   ).toBeVisible();
   await expect(
     page.locator('input[capture="environment"]')
@@ -168,13 +168,13 @@ test('a new family can complete onboarding and open the calendar', async ({ page
   expect(schoolData.lessonError).toBe('');
   expect(schoolData).toMatchObject({ childCreated: true, lessonCreated: true });
 
-  await page.getByRole('button', { name: 'Menü öffnen' }).click();
-  await page.getByRole('dialog', { name: 'Menü' })
-    .getByRole('button', { name: 'Familienreise', exact: true })
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  await page.getByRole('dialog', { name: 'Menu' })
+    .getByRole('button', { name: 'Family Journey', exact: true })
     .click();
-  await page.getByLabel('Ansicht für').selectOption({ label: 'Mika Browser' });
-  await expect(page.getByLabel('Ansicht für')).toHaveValue(schoolData.childId);
-  await page.getByRole('button', { name: 'Schule', exact: true }).click();
+  await page.getByLabel('Viewing for').selectOption({ label: 'Mika Browser' });
+  await expect(page.getByLabel('Viewing for')).toHaveValue(schoolData.childId);
+  await page.getByRole('button', { name: 'School', exact: true }).click();
   const lessonCard = page.locator('.school-lesson-card.has-custom-color', {
     hasText: 'Mathe'
   });
@@ -191,15 +191,15 @@ test('a new family can complete onboarding and open the calendar', async ({ page
 
   await lessonCard.click();
   await page.getByRole('button', {
-    name: 'Schuleintrag bearbeiten',
+    name: 'Edit school item',
     exact: true
   }).click();
   await page.getByRole('button', {
-    name: 'Änderungen speichern',
+    name: 'Save changes',
     exact: true
   }).click();
   await expect(page.getByRole('button', {
-    name: 'Eintragen',
+    name: 'Add entry',
     exact: true
   })).toBeVisible();
   const subjectColoursAfterUnchangedSave = await page.evaluate(async () => {

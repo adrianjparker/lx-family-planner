@@ -215,16 +215,9 @@ npm start
 
 For development, run `npm run server` and `npm run dev` in separate terminals.
 
-## Languages
+## Language
 
-The visible language switch offers **German, English, French, Spanish, Italian,
-Dutch, Polish and Simplified Chinese** before login and in the main header. The choice stays on the
-device. Set `APP_LANGUAGE=en` (or another supported language code) to choose
-the default for a new installation and server-generated notifications.
-
-Translation catalogues are key-checked during CI so a language cannot silently
-lose UI strings. Native speakers are warmly invited to improve wording through
-small, focused pull requests.
+This fork is English only: every screen, message and notification.
 
 ## iPhone and iPad
 

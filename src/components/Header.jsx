@@ -15,8 +15,8 @@ import FamilyEditModal from './FamilyTree/FamilyEditModal';
 import PlanLocationHelp from './PlanLocationHelp';
 import NotificationCenter from './Notifications/NotificationCenter';
 import CustomThemeEditor from './Theme/CustomThemeEditor';
-import LanguageSwitcher from './LanguageSwitcher';
-import MobileNavDrawer from './MobileNavDrawer';
+import SidePanel from './SideNav/SidePanel';
+import SideRail from './SideNav/SideRail';
 import { useViewportScrollLock } from '../hooks/useViewportScrollLock';
 import { PRODUCT_NAME, PRODUCT_TAGLINE } from '../../shared/brand.js';
 
@@ -35,7 +35,7 @@ export default function Header({ onLogout, onOpenServerConfig, onOpenFamilyTree,
   const [isCustomThemeOpen, setIsCustomThemeOpen] = useState(false);
   const [customThemePreviewActive, setCustomThemePreviewActive] = useState(false);
   const [isFamilySettingsOpen, setIsFamilySettingsOpen] = useState(false);
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  const [isNavOpen, setIsNavOpen] = useState(false);
   const headerRef = useRef(null);
   const [mobileHeaderHeight, setMobileHeaderHeight] = useState(0);
   useViewportScrollLock(isThemePickerOpen);
@@ -146,13 +146,14 @@ export default function Header({ onLogout, onOpenServerConfig, onOpenFamilyTree,
 
   return (
     <>
+    <SideRail isOpen={isNavOpen} onOpen={() => setIsNavOpen(true)} />
     <header className="app-header" ref={headerRef}>
       <button
         type="button"
         className="icon-circle-btn app-menu-btn"
-        onClick={() => setIsMobileNavOpen(true)}
+        onClick={() => setIsNavOpen(true)}
         aria-label={t('header.menu.open')}
-        aria-expanded={isMobileNavOpen}
+        aria-expanded={isNavOpen}
         aria-haspopup="dialog"
       >
         <Menu size={20} />
@@ -196,7 +197,6 @@ export default function Header({ onLogout, onOpenServerConfig, onOpenFamilyTree,
 
       <div className="header-right">
         {!isPet && !isWall && <NotificationCenter />}
-        {!isWall && <div className="hide-below-tablet"><LanguageSwitcher /></div>}
         {!isChild && !isPet && !isWall && (
           <button
             className="icon-circle-btn mobile-header-secondary-action"
@@ -401,9 +401,9 @@ export default function Header({ onLogout, onOpenServerConfig, onOpenFamilyTree,
         isOpen={isFamilySettingsOpen}
         onClose={() => setIsFamilySettingsOpen(false)}
       />
-      <MobileNavDrawer
-        isOpen={isMobileNavOpen}
-        onClose={() => setIsMobileNavOpen(false)}
+      <SidePanel
+        isOpen={isNavOpen}
+        onClose={() => setIsNavOpen(false)}
         onOpenFamilyTree={onOpenFamilyTree}
         onOpenTheme={() => setIsThemePickerOpen(true)}
         onOpenServerConfig={onOpenServerConfig}

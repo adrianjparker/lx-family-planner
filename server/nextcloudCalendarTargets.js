@@ -38,13 +38,13 @@ export function normalizePersonalCalendarTarget(
     members.map(member => text(typeof member === 'string' ? member : member?.id, 100))
   );
   if (!memberId || !memberIds.has(memberId)) {
-    throw new Error('Das Familienmitglied ist ungültig.');
+    throw new Error('The family member is invalid.');
   }
   if (existingTargets.some(target => target?.memberId === memberId)) {
-    throw new Error('Für dieses Familienmitglied besteht bereits ein Kalenderziel.');
+    throw new Error('This family member already has a calendar target.');
   }
   const calendarHref = text(input?.calendarHref);
-  if (!calendarHref) throw new Error('Der Kalender fehlt.');
+  if (!calendarHref) throw new Error('The calendar is missing.');
 
   return {
     id: text(input?.id, 100),
