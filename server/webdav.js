@@ -48,17 +48,17 @@ export function normalizeWebDavBaseUrl(value) {
   try {
     url = new URL(clean(value, '', 2000));
   } catch {
-    throw httpError('Die WebDAV-Adresse ist ungültig.', 400);
+    throw httpError('The WebDAV address is invalid.', 400);
   }
   if (!['http:', 'https:'].includes(url.protocol)) {
     throw httpError(
-      'Die WebDAV-Adresse muss mit http:// oder https:// beginnen.',
+      'The WebDAV address must start with http:// or https://.',
       400
     );
   }
   if (url.username || url.password || url.search || url.hash) {
     throw httpError(
-      'Die WebDAV-Adresse darf keine Zugangsdaten oder Parameter enthalten.',
+      'The WebDAV address must not contain sign-in details or parameters.',
       400
     );
   }
@@ -81,7 +81,7 @@ export function normalizeWebDavRelativePath(value = '') {
       /[\u0000-\u001f]/.test(piece)
     )
   ) {
-    throw httpError('Der WebDAV-Pfad ist ungültig.', 400);
+    throw httpError('The WebDAV path is invalid.', 400);
   }
   return pieces.join('/');
 }
@@ -159,12 +159,12 @@ async function validateTarget(url) {
   } catch (error) {
     if (error?.code === 'PINNED_TARGET_BLOCKED') {
       throw httpError(
-        'Diese WebDAV-Adresse zeigt auf eine gesperrte Geräteadresse.',
+        'This WebDAV address points to a blocked device address.',
         400
       );
     }
     if (error?.code === 'PINNED_TARGET_NOT_FOUND') {
-      throw httpError('Der WebDAV-Server konnte nicht gefunden werden.', 400);
+      throw httpError('The WebDAV server could not be found.', 400);
     }
     throw error;
   }
@@ -173,7 +173,7 @@ async function validateTarget(url) {
 async function readLimitedBuffer(response, maximumBytes) {
   const announced = Number(response.headers.get('content-length') || 0);
   if (announced > maximumBytes) {
-    throw httpError('Die Antwort des WebDAV-Servers ist zu groß.', 413);
+    throw httpError('The WebDAV server\'s response is too large.', 413);
   }
   if (!response.body) return Buffer.alloc(0);
   const reader = response.body.getReader();
@@ -185,7 +185,7 @@ async function readLimitedBuffer(response, maximumBytes) {
     size += value.byteLength;
     if (size > maximumBytes) {
       await reader.cancel();
-      throw httpError('Die Antwort des WebDAV-Servers ist zu groß.', 413);
+      throw httpError('The WebDAV server\'s response is too large.', 413);
     }
     chunks.push(Buffer.from(value));
   }
@@ -221,7 +221,7 @@ async function webDavRequest(
     });
   } catch (error) {
     if (error?.statusCode) throw error;
-    throw httpError('Der WebDAV-Server ist gerade nicht erreichbar.');
+    throw httpError('The WebDAV server cannot be reached right now.');
   }
   try {
     const response = request.response;
@@ -231,12 +231,12 @@ async function webDavRequest(
     if (!expectedStatuses.includes(response.status)) {
       const message =
         response.status === 401 || response.status === 403
-          ? 'Der WebDAV-Server hat Benutzername oder Passwort abgelehnt.'
+          ? 'The WebDAV server rejected the username or password.'
           : response.status === 404
-            ? 'Der angeforderte WebDAV-Pfad wurde nicht gefunden.'
+            ? 'The requested WebDAV path was not found.'
             : response.status === 409
-              ? 'Der übergeordnete WebDAV-Ordner fehlt.'
-              : `Der WebDAV-Server meldet Fehler ${response.status}.`;
+              ? 'The parent WebDAV folder is missing.'
+              : `The WebDAV server reported error ${response.status}.`;
       const error = httpError(
         message,
         response.status === 401 || response.status === 403
@@ -260,11 +260,11 @@ function parseMultiStatus(text) {
   try {
     parsed = XML.parse(text);
   } catch {
-    throw httpError('Der WebDAV-Server hat eine unlesbare DAV-Antwort gesendet.');
+    throw httpError('The WebDAV server sent an unreadable DAV response.');
   }
   const responses = asArray(parsed?.multistatus?.response);
   if (!responses.length) {
-    throw httpError('Der WebDAV-Server hat keine DAV-Ressourcen gemeldet.');
+    throw httpError('The WebDAV server reported no DAV resources.');
   }
   return responses;
 }
@@ -306,7 +306,7 @@ export async function inspectWebDav(connection) {
   const resource = parseMultiStatus(text)[0];
   const prop = propFromResponse(resource);
   if (!hasResourceType(prop, 'collection')) {
-    throw httpError('Die WebDAV-Adresse zeigt nicht auf einen Ordner.', 400);
+    throw httpError('The WebDAV address does not point to a folder.', 400);
   }
   return {
     baseUrl: normalizeWebDavBaseUrl(connection.baseUrl),
@@ -376,7 +376,7 @@ export async function createWebDavFolder(
 ) {
   const safeName = cleanEntryName(name, '');
   if (!safeName) {
-    throw httpError('Bitte gib dem neuen Ordner einen Namen.', 400);
+    throw httpError('Please give the new folder a name.', 400);
   }
   const currentPath = normalizeWebDavRelativePath(relativePath);
   const targetPath = normalizeWebDavRelativePath(
@@ -408,7 +408,7 @@ export async function uploadWebDavFile(
   const safeName = cleanEntryName(fileName, `datei-${Date.now()}`);
   const size = Buffer.byteLength(content);
   if (size > MAX_FILE_BYTES) {
-    throw httpError('Die Datei ist für den WebDAV-Upload zu groß.', 413);
+    throw httpError('The file is too large to upload over WebDAV.', 413);
   }
   const targetPath = normalizeWebDavRelativePath(
     currentPath ? `${currentPath}/${safeName}` : safeName
@@ -437,7 +437,7 @@ export async function uploadWebDavFile(
 export async function deleteWebDavEntry(connection, relativePath) {
   const targetPath = normalizeWebDavRelativePath(relativePath);
   if (!targetPath) {
-    throw httpError('Der WebDAV-Stammordner kann nicht gelöscht werden.', 400);
+    throw httpError('The main WebDAV folder cannot be deleted.', 400);
   }
   await webDavRequest(connection, targetPath, {
     method: 'DELETE',
@@ -449,7 +449,7 @@ export async function deleteWebDavEntry(connection, relativePath) {
 export async function downloadWebDavFile(connection, relativePath) {
   const targetPath = normalizeWebDavRelativePath(relativePath);
   if (!targetPath) {
-    throw httpError('Bitte wähle eine Datei aus.', 400);
+    throw httpError('Please choose a file.', 400);
   }
   const url = buildWebDavUrl(connection.baseUrl, targetPath);
   const target = await validateTarget(url);
@@ -468,15 +468,15 @@ export async function downloadWebDavFile(connection, relativePath) {
       }
     });
   } catch {
-    throw httpError('Die Datei konnte gerade nicht per WebDAV geladen werden.');
+    throw httpError('The file could not be loaded over WebDAV right now.');
   }
   try {
     const response = request.response;
     if (!response.ok) {
       throw httpError(
         response.status === 404
-          ? 'Die Datei wurde nicht gefunden.'
-          : `Der WebDAV-Server meldet Fehler ${response.status}.`,
+          ? 'The file was not found.'
+          : `The WebDAV server reported error ${response.status}.`,
         response.status === 404 ? 404 : 502
       );
     }

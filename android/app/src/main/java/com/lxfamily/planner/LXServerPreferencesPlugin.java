@@ -111,7 +111,7 @@ public class LXServerPreferencesPlugin extends Plugin {
     public void setServerUrl(PluginCall call) {
         String url = call.getString("url", "").trim();
         if (url.length() > MAX_SERVER_URL_LENGTH) {
-            call.reject("Die Server-Adresse ist zu lang.", "SERVER_URL_TOO_LONG");
+            call.reject("The server address is too long.", "SERVER_URL_TOO_LONG");
             return;
         }
         preferences(getContext()).edit()

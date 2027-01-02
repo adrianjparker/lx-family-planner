@@ -1,7 +1,6 @@
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import { AsyncLocalStorage } from 'node:async_hooks';
 import {
   createCipheriv,
   createDecipheriv,
@@ -305,40 +304,10 @@ const APP_SECRET =
   'lx-family-development-secret-change-me';
 const ENCRYPTION_KEY = createHash('sha256').update(APP_SECRET).digest();
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-const SUPPORTED_APP_LANGUAGES = ['de', 'en', 'fr', 'es', 'it', 'nl', 'pl', 'zh'];
-const APP_LANGUAGE = (() => {
-  const configured = String(process.env.APP_LANGUAGE || '')
-    .trim()
-    .toLowerCase()
-    .slice(0, 2);
-  return SUPPORTED_APP_LANGUAGES.includes(configured) ? configured : 'de';
-})();
-const appTranslators = Object.fromEntries(
-  SUPPORTED_APP_LANGUAGES.map(language => [
-    language,
-    createTranslator(language)
-  ])
-);
-const requestLanguageContext = new AsyncLocalStorage();
-const normalizeRequestLanguage = value => {
-  const language = String(value || '').trim().toLowerCase().slice(0, 2);
-  return SUPPORTED_APP_LANGUAGES.includes(language) ? language : '';
-};
-const translate = (key, vars = {}) => {
-  const language =
-    requestLanguageContext.getStore()?.language || APP_LANGUAGE;
-  return (appTranslators[language] || appTranslators[APP_LANGUAGE])(key, vars);
-};
-const APP_LOCALE = {
-  de: 'de-DE',
-  en: 'en-GB',
-  fr: 'fr-FR',
-  es: 'es-ES',
-  it: 'it-IT',
-  nl: 'nl-NL',
-  pl: 'pl-PL',
-  zh: 'zh-CN'
-}[APP_LANGUAGE] || 'de-DE';
+// English only: screens, messages and background notifications.
+const APP_LANGUAGE = 'en';
+const APP_LOCALE = 'en-GB';
+const translate = createTranslator(APP_LANGUAGE);
 const REGISTRATION_MODE = (() => {
   const configured = String(
     process.env.REGISTRATION_MODE || 'first-family'
@@ -1441,7 +1410,7 @@ function activeCalDavTwoWaySubscription(familyId, ignoredSubscriptionId = '') {
 
 function calDavTwoWayConflict(familyId, ignoredSubscriptionId = '') {
   if (listNextcloudCalendarTargets(familyId).some(target => target.enabled)) {
-    return 'Es bestehen persönliche Nextcloud-Kalenderziele. Bitte diese zuerst deaktivieren.';
+    return 'Personal Nextcloud calendar targets are still set up. Please turn them off first.';
   }
   const nextcloud = getIntegration(familyId, 'nextcloud');
   if (
@@ -1449,14 +1418,14 @@ function calDavTwoWayConflict(familyId, ignoredSubscriptionId = '') {
     nextcloud.config?.enabled !== false &&
     nextcloud.config?.eventSyncEnabled !== false
   ) {
-    return 'Der Nextcloud-Zwei-Wege-Kalender ist bereits aktiv. Bitte nur einen schreibenden Zielkalender verwenden.';
+    return 'The two-way Nextcloud calendar is already active. Please use only one calendar that LX writes to.';
   }
   const other = activeCalDavTwoWaySubscription(
     familyId,
     ignoredSubscriptionId
   );
   return other
-    ? 'Es ist bereits ein anderer CalDAV-Kalender für den Zwei-Wege-Abgleich aktiv.'
+    ? 'Another CalDAV calendar is already active for two-way sync.'
     : '';
 }
 
@@ -2045,7 +2014,7 @@ function notifyMoodCheckin(req, record) {
 function calendarEventBody(event, prefix = '') {
   const date = new Date(`${event.date}T12:00:00`);
   const dateLabel = Number.isFinite(date.getTime())
-    ? date.toLocaleDateString('de-DE', {
+    ? date.toLocaleDateString(APP_LOCALE, {
         weekday: 'short',
         day: '2-digit',
         month: '2-digit'
@@ -2062,7 +2031,7 @@ function calendarEventBody(event, prefix = '') {
 }
 
 function euroAmount(amountCents) {
-  return new Intl.NumberFormat('de-DE', {
+  return new Intl.NumberFormat(APP_LOCALE, {
     style: 'currency',
     currency: 'EUR'
   }).format(Number(amountCents || 0) / 100);
@@ -2956,7 +2925,7 @@ function requireInstanceOwner(req, res, next) {
   if (req.session?.familyId !== instanceOwnerFamilyId()) {
     return res.status(403).json({
       success: false,
-      error: 'Nur die Eigentümerfamilie dieser Installation darf vollständige Datenbanksicherungen verwalten.'
+      error: 'Only the family that owns this installation can manage full database backups.'
     });
   }
   return next();
@@ -2994,7 +2963,7 @@ function databaseBackupStatus() {
 
 function performDatabaseBackup() {
   if (databaseBackupRunning) {
-    const error = new Error('Eine Datenbanksicherung läuft bereits.');
+    const error = new Error('A database backup is already running.');
     error.statusCode = 409;
     throw error;
   }
@@ -3015,7 +2984,7 @@ function performDatabaseBackup() {
   } catch (error) {
     saveDatabaseBackupSettings({
       ...attempted,
-      lastError: cleanText(error.message, 'Sicherung fehlgeschlagen.', 300)
+      lastError: cleanText(error.message, 'Backup failed.', 300)
     });
     throw error;
   } finally {
@@ -3731,7 +3700,7 @@ function assertUniqueNextcloudCalendar(familyId, baseUrl, calendarHref, excluded
   if (excludedId === 'shared' &&
       listIntegrationSyncItems(familyId, 'nextcloud', 'events').length &&
       (!configured.shared || calendarTargetIdentity(nextcloudConnection(configured.shared.integration).baseUrl, configured.shared.calendarHref) !== identity)) {
-    const error = new Error('Der gemeinsame Zielkalender kann mit bestehenden Synchronisationszuordnungen nicht direkt gewechselt werden. Bitte die bisherige Verbindung weiterverwenden oder Termine sichern und die Verbindung gezielt trennen.');
+    const error = new Error('The shared target calendar cannot be switched while events are linked to it. Keep using the current connection, or back up your events and disconnect it first.');
     error.statusCode = 409;
     throw error;
   }
@@ -3739,7 +3708,7 @@ function assertUniqueNextcloudCalendar(familyId, baseUrl, calendarHref, excluded
     target.kind === 'family' ? nextcloudConnection(target.integration).baseUrl : nextcloudCalendarTargetConnection(target).baseUrl,
     target.calendarHref
   ) === identity)) {
-    const error = new Error('Dieser Kalender ist bereits einem anderen Ziel zugeordnet. Bitte getrennte Kalender verwenden.');
+    const error = new Error('This calendar is already assigned to another target. Please use separate calendars.');
     error.statusCode = 400;
     throw error;
   }
@@ -4795,7 +4764,7 @@ function sanitizeCalendarEvent(req, value, existing = null) {
     recurrence.recurrenceUntil &&
     recurrence.recurrenceUntil < date
   ) {
-    const error = new Error('Das Ende der Wiederholung darf nicht vor dem Termin liegen.');
+    const error = new Error('The repeat cannot end before the event.');
     error.statusCode = 400;
     throw error;
   }
@@ -5262,7 +5231,7 @@ function withBringTimeout(promise) {
   let timeoutId = null;
   const timeout = new Promise((_, reject) => {
     timeoutId = setTimeout(() => {
-      reject(new Error('Bring!-Synchronisierung hat zu lange gedauert.'));
+      reject(new Error('The Bring! sync took too long.'));
     }, BRING_SYNC_TIMEOUT_MS);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
@@ -6032,7 +6001,7 @@ export function createApp() {
               await fetchBringClient(integration.familyId);
             const response = await client.getItems(activeIntegration.config.listUuid);
             if (Date.now() > deadline) {
-              throw new Error('Bring!-Synchronisierung hat zu lange gedauert.');
+              throw new Error('The Bring! sync took too long.');
             }
             const currentIntegration = getIntegration(integration.familyId, 'bring');
             if (!sameBringIntegration(activeIntegration, currentIntegration)) {
@@ -6196,13 +6165,6 @@ export function createApp() {
   };
   app.disable('x-powered-by');
   app.set('trust proxy', configuredTrustProxy(process.env.TRUST_PROXY));
-  app.use((req, _res, next) => {
-    const language =
-      normalizeRequestLanguage(req.headers['x-lx-language']) ||
-      normalizeRequestLanguage(req.headers['accept-language']) ||
-      APP_LANGUAGE;
-    requestLanguageContext.run({ language }, next);
-  });
   app.use((req, res, next) => {
     const origin = req.headers.origin;
     const corsAllowed = isAllowedCorsOrigin(req, origin);
@@ -6215,6 +6177,7 @@ export function createApp() {
       );
       res.setHeader(
         'Access-Control-Allow-Headers',
+        // Installed apps still send X-LX-Language. It is accepted but ignored.
         'Content-Type, Authorization, X-Session-Token, X-Family-Id, X-LX-Client, X-LX-Language, X-LX-File-Name, X-LX-File-Type, X-LX-Chat-Target'
       );
       res.append('Vary', 'Origin');
@@ -6251,8 +6214,6 @@ export function createApp() {
   const { availableApkRelease } = registerRuntimeRoutes(app, {
     appVersion: APP_VERSION,
     appLanguage: APP_LANGUAGE,
-    supportedLanguages: SUPPORTED_APP_LANGUAGES,
-    normalizeRequestLanguage,
     publicAppUrl: PUBLIC_APP_URL,
     isProduction: IS_PRODUCTION,
     cleanText
@@ -6768,7 +6729,7 @@ export function createApp() {
       if (provider !== existing.provider && !Object.hasOwn(input, 'url')) {
         return res.status(400).json({
           success: false,
-          error: 'Zum Wechsel der Kalenderart wird eine neue Kalenderadresse benötigt.'
+          error: 'Changing the calendar type needs a new calendar address.'
         });
       }
       const nextUrl = Object.hasOwn(input, 'url')
@@ -6790,7 +6751,7 @@ export function createApp() {
       if (provider === 'caldav' && (!nextSecret.username || !nextSecret.password)) {
         return res.status(400).json({
           success: false,
-          error: 'Für CalDAV werden Benutzername und App-Passwort benötigt.'
+          error: 'CalDAV needs a username and an app password.'
         });
       }
       if (
@@ -8156,10 +8117,10 @@ export function createApp() {
         'Sicherungsdatei',
         260
       );
-      if (input.confirmation !== 'WIEDERHERSTELLEN') {
+      if (input.confirmation !== 'RESTORE') {
         return res.status(400).json({
           success: false,
-          error: 'Bitte bestätige die Wiederherstellung mit WIEDERHERSTELLEN.'
+          error: 'Please type RESTORE to confirm.'
         });
       }
       const familyRow = getFamilyAuthRow(req.session.familyId);
@@ -8178,26 +8139,26 @@ export function createApp() {
       if (!selected?.verified) {
         return res.status(400).json({
           success: false,
-          error: 'Die ausgewählte Sicherung fehlt oder hat ihre Integritätsprüfung nicht bestanden.'
+          error: 'The selected backup is missing or failed its integrity check.'
         });
       }
       if (typeof req.app.locals.requestDatabaseRestore !== 'function') {
         return res.status(503).json({
           success: false,
-          error: 'Die Wiederherstellung benötigt einen kontrollierten Serverneustart.'
+          error: 'Restoring needs a controlled server restart.'
         });
       }
       const accepted = req.app.locals.requestDatabaseRestore(fileName);
       if (!accepted) {
         return res.status(409).json({
           success: false,
-          error: 'Eine Wiederherstellung oder ein Neustart läuft bereits.'
+          error: 'A restore or restart is already running.'
         });
       }
       res.status(202).json({
         success: true,
         restarting: true,
-        message: 'Die Sicherung wird geprüft und der Server anschließend neu gestartet.'
+        message: 'The backup is being checked, then the server restarts.'
       });
     }
   );
@@ -8232,7 +8193,7 @@ export function createApp() {
     } catch (error) {
       return res.status(Number(error.statusCode || 400)).json({
         success: false,
-        error: cleanText(error.message, 'Die Umzugsdatei konnte nicht erstellt werden.', 300)
+        error: cleanText(error.message, 'The family move file could not be created.', 300)
       });
     }
   });
@@ -8256,7 +8217,7 @@ export function createApp() {
     if (result.status === 'conflict') {
       return res.status(409).json({
         success: false,
-        error: 'Der Eintrag kann nicht zurückgeholt werden, weil bereits ein gleichnamiger Datenstand vorhanden ist.'
+        error: 'This entry cannot be restored because one with the same name already exists.'
       });
     }
     if (result.type === 'events') {
@@ -10578,7 +10539,7 @@ export function createApp() {
       const username = requireText(req.body?.username, 'WebDAV-Benutzername', 300);
       const password = requireText(req.body?.password, 'WebDAV-App-Passwort', 1000);
       const folder = normalizeWebDavRelativePath(req.body?.folder || 'LX Family');
-      if (!folder) return res.status(400).json({ success: false, error: 'Bitte gib einen Familienordner an.' });
+      if (!folder) return res.status(400).json({ success: false, error: 'Please enter a family folder.' });
       const connection = { baseUrl, username, password, appVersion: APP_VERSION };
       const inspection = await inspectWebDav(connection);
       await ensureWebDavFolder(connection, folder);
@@ -10601,9 +10562,9 @@ export function createApp() {
     requireAdult,
     async (req, res) => {
       const workspace = webdavWorkspace(req.session.familyId);
-      if (!workspace) return res.status(404).json({ success: false, error: 'Keine WebDAV-Verbindung eingerichtet.' });
+      if (!workspace) return res.status(404).json({ success: false, error: 'No WebDAV connection is set up.' });
       const inspection = await inspectWebDav(webdavConnection(workspace.integration));
-      res.json({ success: true, message: `WebDAV ist erreichbar: ${inspection.displayName}`, integration: integrationStatus(req.session.familyId, req.activeMember).webdav });
+      res.json({ success: true, message: `WebDAV is reachable: ${inspection.displayName}`, integration: integrationStatus(req.session.familyId, req.activeMember).webdav });
     }
   );
 
@@ -10816,7 +10777,7 @@ export function createApp() {
       const familyId = req.session.familyId;
       const { targets } = calendarTargetsForFamily(familyId);
       if (activeCalDavTwoWaySubscription(familyId)) {
-        return res.status(409).json({ success: false, error: 'Bitte den generischen CalDAV-Zwei-Wege-Abgleich zuerst deaktivieren.' });
+        return res.status(409).json({ success: false, error: 'Please turn off the general two-way CalDAV sync first.' });
       }
       let normalized;
       try {
@@ -10866,13 +10827,13 @@ export function createApp() {
         req.params.targetId,
         { includeSecret: true }
       );
-      if (!target) return res.status(404).json({ success: false, error: 'Kalenderziel nicht gefunden.' });
+      if (!target) return res.status(404).json({ success: false, error: 'Calendar target not found.' });
       const changes = {
         name: Object.hasOwn(req.body || {}, 'name') ? cleanText(req.body.name, target.name, 200) : target.name,
         enabled: Object.hasOwn(req.body || {}, 'enabled') ? Boolean(req.body.enabled) : target.enabled
       };
       if (changes.enabled && activeCalDavTwoWaySubscription(req.session.familyId)) {
-        return res.status(409).json({ success: false, error: 'Bitte den generischen CalDAV-Zwei-Wege-Abgleich zuerst deaktivieren.' });
+        return res.status(409).json({ success: false, error: 'Please turn off the general two-way CalDAV sync first.' });
       }
       const updated = updateNextcloudCalendarTarget(req.session.familyId, target.id, changes);
       publishFamilyChange(req.session.familyId, 'nextcloud-calendar-targets');
@@ -10887,7 +10848,7 @@ export function createApp() {
     async (req, res) => {
       const familyId = req.session.familyId;
       const target = getNextcloudCalendarTarget(familyId, req.params.targetId, { includeSecret: true });
-      if (!target) return res.status(404).json({ success: false, error: 'Kalenderziel nicht gefunden.' });
+      if (!target) return res.status(404).json({ success: false, error: 'Calendar target not found.' });
       // Wait for an in-flight sweep before changing ownership of its events.
       const running = nextcloudSyncLocks.get(familyId);
       if (running) await running;
@@ -10895,11 +10856,11 @@ export function createApp() {
       await performNextcloudSync(familyId);
       const provider = targetProvider(target);
       if (listIntegrationSyncItems(familyId, provider, 'events').length) {
-        return res.status(409).json({ success: false, error: 'Der Zielkalender ist pausiert. Bitte den Familienkalender prüfen und erneut entfernen; noch nicht übertragene Termine bleiben erhalten.' });
+        return res.status(409).json({ success: false, error: 'The target calendar is paused. Check the family calendar and remove it again. Events not yet transferred are kept.' });
       }
       deleteIntegrationSyncItems(familyId, provider);
       const deleted = deleteNextcloudCalendarTarget(familyId, req.params.targetId);
-      if (!deleted) return res.status(404).json({ success: false, error: 'Kalenderziel nicht gefunden.' });
+      if (!deleted) return res.status(404).json({ success: false, error: 'Calendar target not found.' });
       publishFamilyChange(req.session.familyId, 'nextcloud-calendar-targets');
       res.json({ success: true, version: getFamilyVersion(req.session.familyId) });
     }
@@ -10911,7 +10872,7 @@ export function createApp() {
     requireAdult,
     async (req, res) => {
       const target = getNextcloudCalendarTarget(req.session.familyId, req.params.targetId, { includeSecret: true });
-      if (!target) return res.status(404).json({ success: false, error: 'Kalenderziel nicht gefunden.' });
+      if (!target) return res.status(404).json({ success: false, error: 'Calendar target not found.' });
       const stats = await performNextcloudSync(req.session.familyId);
       publishFamilyChange(req.session.familyId, 'events');
       res.json({ success: true, stats, target: getNextcloudCalendarTarget(req.session.familyId, target.id), version: getFamilyVersion(req.session.familyId) });
@@ -10924,7 +10885,7 @@ export function createApp() {
     requireAdult,
     async (req, res) => {
       const target = getNextcloudCalendarTarget(req.session.familyId, req.params.targetId, { includeSecret: true });
-      if (!target) return res.status(404).json({ success: false, error: 'Kalenderziel nicht gefunden.' });
+      if (!target) return res.status(404).json({ success: false, error: 'Calendar target not found.' });
       const inspection = await inspectNextcloud(nextcloudCalendarTargetConnection(target));
       const available = inspection.calendars.some(calendar =>
         calendar.href === target.calendarHref && calendar.components.includes('VEVENT')
@@ -10950,7 +10911,7 @@ export function createApp() {
       ) {
         return res.status(409).json({
           success: false,
-          error: 'Ein generischer CalDAV-Zwei-Wege-Kalender ist bereits aktiv. Bitte nur einen schreibenden Zielkalender verwenden.'
+          error: 'A general two-way CalDAV calendar is already active. Please use only one calendar that LX writes to.'
         });
       }
       const baseUrl = normalizeNextcloudBaseUrl(
@@ -11184,7 +11145,7 @@ export function createApp() {
       ) {
         return res.status(409).json({
           success: false,
-          error: 'Ein generischer CalDAV-Zwei-Wege-Kalender ist bereits aktiv. Bitte nur einen schreibenden Zielkalender verwenden.'
+          error: 'A general two-way CalDAV calendar is already active. Please use only one calendar that LX writes to.'
         });
       }
       await ensureNextcloudFolder(
@@ -12180,14 +12141,14 @@ export function createApp() {
     if (!title && !text) {
       return res.status(400).json({
         success: false,
-        error: 'Die andere App hat keinen lesbaren Rezepttext mitgegeben.'
+        error: 'The other app did not pass on any readable recipe text.'
       });
     }
     const imported = extractSharedRecipeDraft(text, { title });
     if (!imported) {
       return res.status(422).json({
         success: false,
-        error: 'Im geteilten Text wurden keine Zutaten und Zubereitung erkannt. Exportiere das Rezept alternativ als My-Recipe-Box-Backup (.rtk).'
+        error: 'No ingredients or method were found in the shared text. You can also export the recipe as a My Recipe Box backup (.rtk).'
       });
     }
     res.json({ success: true, ...imported });
@@ -12207,13 +12168,13 @@ export function createApp() {
       if (!content.length) {
         return res.status(400).json({
           success: false,
-          error: 'Bitte wähle zuerst ein Bild aus.'
+          error: 'Please choose a picture first.'
         });
       }
       if (content.length > RECIPE_IMAGE_MAX_BYTES) {
         return res.status(413).json({
           success: false,
-          error: 'Das Rezeptbild darf höchstens 15 MB groß sein.'
+          error: 'The recipe picture can be at most 15 MB.'
         });
       }
       const mimeType = recipeImageMimeType(content);
@@ -12221,7 +12182,7 @@ export function createApp() {
       if (!extension) {
         return res.status(415).json({
           success: false,
-          error: 'Bitte wähle ein Bild im Format JPG, PNG, WebP, GIF, HEIC oder AVIF.'
+          error: 'Please choose a JPG, PNG, WebP, GIF, HEIC or AVIF picture.'
         });
       }
 
@@ -12370,7 +12331,6 @@ export function createApp() {
       }
     }));
     const localizeIndexHtml = html => html
-      .replace('<html lang="de">', `<html lang="${APP_LANGUAGE}">`)
       .replace(
         /<title>.*?<\/title>/,
         `<title>${translate('labels.htmlTitle')}</title>`
@@ -12441,7 +12401,7 @@ export function startServer(port = Number(process.env.PORT || DEFAULT_PORT)) {
           });
           console.log(
             `Datenbank aus ${path.basename(result.source)} wiederhergestellt. ` +
-            'Der Server wird neu gestartet.'
+            'The server is restarting.'
           );
         } catch (error) {
           exitCode = 76;

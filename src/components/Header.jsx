@@ -15,7 +15,6 @@ import FamilyEditModal from './FamilyTree/FamilyEditModal';
 import PlanLocationHelp from './PlanLocationHelp';
 import NotificationCenter from './Notifications/NotificationCenter';
 import CustomThemeEditor from './Theme/CustomThemeEditor';
-import LanguageSwitcher from './LanguageSwitcher';
 import SidePanel from './SideNav/SidePanel';
 import SideRail from './SideNav/SideRail';
 import { useViewportScrollLock } from '../hooks/useViewportScrollLock';
@@ -198,7 +197,6 @@ export default function Header({ onLogout, onOpenServerConfig, onOpenFamilyTree,
 
       <div className="header-right">
         {!isPet && !isWall && <NotificationCenter />}
-        {!isWall && <div className="hide-below-tablet"><LanguageSwitcher /></div>}
         {!isChild && !isPet && !isWall && (
           <button
             className="icon-circle-btn mobile-header-secondary-action"

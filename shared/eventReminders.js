@@ -144,7 +144,7 @@ export function formatReminderLead(minutes, short = false, t = null) {
 // "shared"-Namespace (eventReminder.*). Ohne `t` bleibt Deutsch erhalten.
 export function eventReminderMessage(event, now = Date.now(), options = {}) {
   const t = typeof options.t === 'function' ? options.t : null;
-  const locale = options.locale || 'de-DE';
+  const locale = options.locale || 'en-GB';
   const startAt = eventStartTimestamp(event);
   if (!Number.isFinite(startAt)) {
     return t ? t('eventReminder.fallback') : 'Ein Termin beginnt bald.';

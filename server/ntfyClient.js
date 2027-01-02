@@ -15,7 +15,7 @@ export function ntfyMessageBody(config, payload) {
   return {
     topic: normalizeNtfyTopic(config?.topic),
     title: String(payload?.title || PRODUCT_NAME).slice(0, 140),
-    message: String(payload?.message || 'Neue Familiennachricht').slice(0, 3000),
+    message: String(payload?.message || 'New family message').slice(0, 3000),
     priority: ntfyPriority(payload?.priority),
     ...(config?.plannerUrl ? { click: String(config.plannerUrl) } : {})
   };

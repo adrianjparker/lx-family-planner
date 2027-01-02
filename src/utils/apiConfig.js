@@ -192,16 +192,6 @@ export async function plannerApiFetch(path, options = {}) {
   if (isCapacitorNative() && !headers.has('X-LX-Client')) {
     headers.set('X-LX-Client', 'native');
   }
-  if (!headers.has('X-LX-Language')) {
-    try {
-      const language =
-        localStorage.getItem('lx_family_language') ||
-        document.documentElement.lang;
-      if (language) headers.set('X-LX-Language', String(language).slice(0, 2));
-    } catch {
-      // A request still works when storage or document access is unavailable.
-    }
-  }
   const token = getStoredSessionToken();
   if (token && !headers.has('X-Session-Token')) {
     headers.set('X-Session-Token', token);

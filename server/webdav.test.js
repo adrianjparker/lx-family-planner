@@ -164,11 +164,11 @@ test('WebDAV URLs und relative Pfade werden sicher normalisiert', () => {
   assert.equal(normalizeWebDavRelativePath(' Fotos\\2026 '), 'Fotos/2026');
   assert.throws(
     () => normalizeWebDavRelativePath('../andere-familie'),
-    /WebDAV-Pfad ist ungültig/
+    /WebDAV path is invalid/
   );
   assert.throws(
     () => normalizeWebDavBaseUrl('file:///etc/passwd'),
-    /http:\/\/ oder https:\/\//
+    /http:\/\/ or https:\/\//
   );
 });
 

@@ -55,14 +55,14 @@ export function normalizeNextcloudBaseUrl(value, label = 'Nextcloud-Adresse') {
   try {
     url = new URL(clean(value, '', 2000));
   } catch {
-    throw httpError(`${label} ist ungültig.`, 400);
+    throw httpError(`${label} is invalid.`, 400);
   }
   if (!['http:', 'https:'].includes(url.protocol)) {
-    throw httpError(`${label} muss mit http:// oder https:// beginnen.`, 400);
+    throw httpError(`${label} must start with http:// or https://.`, 400);
   }
   if (url.username || url.password || url.search || url.hash) {
     throw httpError(
-      `${label} darf keine Zugangsdaten oder Parameter enthalten.`,
+      `${label} must not contain sign-in details or parameters.`,
       400
     );
   }
@@ -81,7 +81,7 @@ export function normalizeNextcloudFolder(value) {
     pieces.length > 8 ||
     pieces.some(piece => piece === '.' || piece === '..')
   ) {
-    throw httpError('Der Nextcloud-Ordner ist ungültig.', 400);
+    throw httpError('The Nextcloud folder is invalid.', 400);
   }
   return pieces.join('/');
 }
@@ -101,7 +101,7 @@ export function normalizeNextcloudRelativePath(value = '') {
       /[\u0000-\u001f]/.test(piece)
     )
   ) {
-    throw httpError('Der Cloud-Pfad ist ungültig.', 400);
+    throw httpError('The cloud path is invalid.', 400);
   }
   return pieces.join('/');
 }
@@ -161,12 +161,12 @@ async function validateTarget(url) {
   } catch (error) {
     if (error?.code === 'PINNED_TARGET_BLOCKED') {
       throw httpError(
-        'Diese Nextcloud-Adresse zeigt auf eine gesperrte Geräteadresse.',
+        'This Nextcloud address points to a blocked device address.',
         400
       );
     }
     if (error?.code === 'PINNED_TARGET_NOT_FOUND') {
-      throw httpError('Der Nextcloud-Server konnte nicht gefunden werden.', 400);
+      throw httpError('The Nextcloud server could not be found.', 400);
     }
     throw error;
   }
@@ -175,7 +175,7 @@ async function validateTarget(url) {
 async function readLimitedText(response) {
   const announced = Number(response.headers.get('content-length') || 0);
   if (announced > MAX_RESPONSE_BYTES) {
-    throw httpError('Die Antwort von Nextcloud ist zu groß.', 413);
+    throw httpError('The response from Nextcloud is too large.', 413);
   }
   if (!response.body) return '';
   const reader = response.body.getReader();
@@ -187,7 +187,7 @@ async function readLimitedText(response) {
     size += value.byteLength;
     if (size > MAX_RESPONSE_BYTES) {
       await reader.cancel();
-      throw httpError('Die Antwort von Nextcloud ist zu groß.', 413);
+      throw httpError('The response from Nextcloud is too large.', 413);
     }
     chunks.push(Buffer.from(value));
   }
@@ -197,7 +197,7 @@ async function readLimitedText(response) {
 async function readLimitedBuffer(response, maximumBytes = MAX_FILE_BYTES) {
   const announced = Number(response.headers.get('content-length') || 0);
   if (announced > maximumBytes) {
-    throw httpError('Die Datei ist für die App-Ansicht zu groß.', 413);
+    throw httpError('The file is too large to show in the app.', 413);
   }
   if (!response.body) return Buffer.alloc(0);
   const reader = response.body.getReader();
@@ -209,7 +209,7 @@ async function readLimitedBuffer(response, maximumBytes = MAX_FILE_BYTES) {
     size += value.byteLength;
     if (size > maximumBytes) {
       await reader.cancel();
-      throw httpError('Die Datei ist für die App-Ansicht zu groß.', 413);
+      throw httpError('The file is too large to show in the app.', 413);
     }
     chunks.push(Buffer.from(value));
   }
@@ -258,7 +258,7 @@ export async function nextcloudRequest(
   } catch (error) {
     if (error?.statusCode) throw error;
     throw httpError(
-      'Nextcloud ist unter dieser Adresse gerade nicht erreichbar.'
+      'Nextcloud cannot be reached at this address right now.'
     );
   }
   try {
@@ -267,9 +267,9 @@ export async function nextcloudRequest(
     if (!expectedStatuses.includes(response.status)) {
       const message =
         response.status === 401 || response.status === 403
-          ? 'Nextcloud hat Benutzername oder App-Passwort abgelehnt.'
+          ? 'Nextcloud rejected the username or app password.'
           : response.status === 404
-            ? 'Die angeforderte Nextcloud-Funktion wurde nicht gefunden.'
+            ? 'The requested Nextcloud feature was not found.'
             : `Nextcloud meldet Fehler ${response.status}.`;
       const error = httpError(message, response.status === 401 ? 401 : 502);
       error.remoteStatus = response.status;
@@ -307,7 +307,7 @@ function parseMultiStatus(text) {
   try {
     parsed = XML.parse(text);
   } catch {
-    throw httpError('Nextcloud hat eine unlesbare DAV-Antwort gesendet.');
+    throw httpError('Nextcloud sent an unreadable DAV response.');
   }
   return asArray(parsed?.multistatus?.response);
 }
@@ -329,7 +329,7 @@ export async function fetchNextcloudAccount(connection) {
   const userId = clean(data?.id, '', 200);
   if (!userId) {
     throw httpError(
-      'Nextcloud hat keine eindeutige Benutzerkennung zurückgegeben.'
+      'Nextcloud did not return a clear user ID.'
     );
   }
   const quota = data?.quota && typeof data.quota === 'object'
@@ -448,7 +448,7 @@ function parseOcsJson(text) {
     response = null;
   }
   if (!response) {
-    throw httpError('Nextcloud hat eine unlesbare OCS-Antwort gesendet.');
+    throw httpError('Nextcloud sent an unreadable OCS response.');
   }
   const statusCode = Number(response.meta?.statuscode || 0);
   const status = clean(response.meta?.status).toLowerCase();
@@ -459,7 +459,7 @@ function parseOcsJson(text) {
     throw httpError(
       clean(
         response.meta?.message,
-        'Nextcloud konnte das Familienkonto nicht vorbereiten.',
+        'Nextcloud could not prepare the family account.',
         300
       ),
       statusCode === 102 ? 409 : 502
@@ -498,7 +498,7 @@ export async function provisionNextcloudUser({
     !/^[a-z0-9][a-z0-9._-]{2,63}$/.test(normalizedUserId) ||
     normalizedPassword.length < 24
   ) {
-    throw httpError('Das automatische Nextcloud-Konto ist ungültig.', 400);
+    throw httpError('The automatic Nextcloud account is invalid.', 400);
   }
 
   const adminConnection = {
@@ -569,7 +569,7 @@ export async function provisionNextcloudUser({
   );
   if (!appPassword) {
     throw httpError(
-      'Nextcloud hat kein App-Passwort für LX Family erstellt.'
+      'Nextcloud did not create an app password for LX Family.'
     );
   }
   return {
@@ -607,13 +607,13 @@ export async function inspectNextcloud(connection) {
   try {
     status = JSON.parse(statusText);
   } catch {
-    throw httpError('Unter dieser Adresse läuft keine kompatible Nextcloud.');
+    throw httpError('There is no compatible Nextcloud at this address.');
   }
   if (!status?.installed || status?.maintenance) {
     throw httpError(
       status?.maintenance
-        ? 'Nextcloud befindet sich gerade im Wartungsmodus.'
-        : 'Nextcloud ist noch nicht fertig eingerichtet.'
+        ? 'Nextcloud is in maintenance mode right now.'
+        : 'Nextcloud is not fully set up yet.'
     );
   }
   const account = await fetchNextcloudAccount(connection);
@@ -787,7 +787,7 @@ export async function createNextcloudFolder(
 ) {
   const safeName = cleanCloudEntryName(name, '');
   if (!safeName) {
-    throw httpError('Bitte gib dem neuen Ordner einen Namen.', 400);
+    throw httpError('Please give the new folder a name.', 400);
   }
   const currentPath = normalizeNextcloudRelativePath(relativePath);
   const targetPath = normalizeNextcloudRelativePath(
@@ -869,7 +869,7 @@ export async function deleteNextcloudEntry(
 ) {
   const targetPath = normalizeNextcloudRelativePath(relativePath);
   if (!targetPath) {
-    throw httpError('Der Familienordner selbst kann nicht gelöscht werden.', 400);
+    throw httpError('The family folder itself cannot be deleted.', 400);
   }
   await nextcloudRequest(
     connection,
@@ -890,7 +890,7 @@ export async function downloadNextcloudFile(
 ) {
   const targetPath = normalizeNextcloudRelativePath(relativePath);
   if (!targetPath) {
-    throw httpError('Bitte wähle eine Datei aus.', 400);
+    throw httpError('Please choose a file.', 400);
   }
   const url = buildApiUrl(
     connection.baseUrl,
@@ -912,14 +912,14 @@ export async function downloadNextcloudFile(
       }
     });
   } catch {
-    throw httpError('Die Datei konnte gerade nicht aus Nextcloud geladen werden.');
+    throw httpError('The file could not be loaded from Nextcloud right now.');
   }
   try {
     const response = request.response;
     if (!response.ok) {
       throw httpError(
         response.status === 404
-          ? 'Die Datei wurde nicht gefunden.'
+          ? 'The file was not found.'
           : `Nextcloud meldet Fehler ${response.status}.`,
         response.status === 404 ? 404 : 502
       );
@@ -1034,7 +1034,7 @@ function serializeEvent(event, uid, timeZone) {
       );
     }
   }
-  lines.push(`SUMMARY:${escapeIcs(event.title || 'Familientermin')}`);
+  lines.push(`SUMMARY:${escapeIcs(event.title || 'Family event')}`);
   if (event.location) lines.push(`LOCATION:${escapeIcs(event.location)}`);
   if (event.notes) lines.push(`DESCRIPTION:${escapeIcs(event.notes)}`);
   if (event.category) lines.push(`CATEGORIES:${escapeIcs(event.category)}`);
@@ -1338,7 +1338,7 @@ export async function syncNextcloudEvents({
   request = nextcloudRequest
 }) {
   if (!calendarHref) {
-    throw httpError(`Bitte wähle zuerst einen ${sourceName}-Kalender aus.`, 400);
+    throw httpError(`Please choose a ${sourceName} calendar first.`, 400);
   }
   const stats = {
     imported: 0,

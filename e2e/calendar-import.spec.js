@@ -16,8 +16,8 @@ test('preview, recurring import, export and safe batch removal work on a 440px s
   await page.locator('.calendar-import-action input').setInputFiles({
     name: 'birthdays.ics', mimeType: 'text/calendar', buffer: Buffer.from(content)
   });
-  const dialog = page.getByRole('dialog', { name: 'Kalenderdatei importieren' });
-  await expect(dialog.getByText('1 Termine / Serien', { exact: true })).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Import calendar file' });
+  await expect(dialog.getByText('1 events / series', { exact: true })).toBeVisible();
   const before = await (await page.request.get('/api/resources/events')).json();
   expect(before.records).toHaveLength(0);
   const bounds = await dialog.evaluate(element => ({
@@ -27,20 +27,20 @@ test('preview, recurring import, export and safe batch removal work on a 440px s
   }));
   expect(bounds.right).toBeLessThanOrEqual(bounds.width);
   expect(bounds.bottom).toBeLessThanOrEqual(bounds.height);
-  await expect(dialog.getByRole('button', { name: 'Jetzt importieren', exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(dialog.getByRole('button', { name: 'Import now', exact: true })).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: '.codex-tmp/ics-preview-440.png' });
-  await dialog.getByRole('button', { name: 'Jetzt importieren', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Import now', exact: true }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Termin ICS Geburtstag öffnen', exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open event ICS Geburtstag', exact: true }).first()).toBeVisible();
   const imported = await (await page.request.get('/api/resources/events')).json();
   expect(imported.records).toHaveLength(1);
   expect(imported.records[0].icsSource).toContain('RRULE:FREQ=YEARLY');
 
-  await page.getByRole('button', { name: 'Termin ICS Geburtstag öffnen', exact: true }).first().click();
-  const editor = page.getByRole('dialog', { name: 'Termin bearbeiten' });
-  await expect(editor.getByLabel('Beginnt am', { exact: true })).toBeDisabled();
-  await editor.getByLabel('Titel', { exact: true }).fill('Geburtstag korrigiert');
-  await editor.getByRole('button', { name: 'Änderungen speichern', exact: true }).click();
+  await page.getByRole('button', { name: 'Open event ICS Geburtstag', exact: true }).first().click();
+  const editor = page.getByRole('dialog', { name: 'Edit event' });
+  await expect(editor.getByLabel('Starts on', { exact: true })).toBeDisabled();
+  await editor.getByLabel('Title', { exact: true }).fill('Geburtstag korrigiert');
+  await editor.getByRole('button', { name: 'Save changes', exact: true }).click();
   await expect(editor).toBeHidden();
 
   const download = page.waitForEvent('download');
@@ -51,23 +51,23 @@ test('preview, recurring import, export and safe batch removal work on a 440px s
   expect(exported).toContain('BEGIN:VALARM');
   expect(exported.match(/BEGIN:VEVENT/g)).toHaveLength(1);
 
-  await page.getByRole('button', { name: 'Dateiimporte verwalten', exact: true }).click();
+  await page.getByRole('button', { name: 'Manage file imports', exact: true }).click();
   page.once('dialog', prompt => prompt.accept());
-  await dialog.getByRole('button', { name: 'Import birthdays.ics entfernen', exact: true }).click();
-  await expect(dialog.getByRole('button', { name: 'Import birthdays.ics entfernen', exact: true })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Remove import birthdays.ics', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Remove import birthdays.ics', exact: true })).toHaveCount(0);
   const remaining = await (await page.request.get('/api/resources/events')).json();
   expect(remaining.records).toHaveLength(0);
   const recycled = await (await page.request.get('/api/recycle-bin')).json();
   expect(recycled.records[0].record.title).toBe('Geburtstag korrigiert');
-  await dialog.getByRole('button', { name: 'Schließen', exact: true }).last().click();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
 
-  await page.getByRole('button', { name: 'Menü öffnen', exact: true }).click();
-  const menu = page.getByRole('dialog', { name: 'Menü', exact: true });
-  await menu.getByRole('button', { name: /als Favorit hinzufügen/ }).first().click();
-  await expect(menu.getByRole('status')).toContainText('Limit von 5 Favoriten');
-  const pins = menu.getByRole('button', { name: /aus Favoriten entfernen/ });
+  await page.getByRole('button', { name: 'Open menu', exact: true }).click();
+  const menu = page.getByRole('dialog', { name: 'Menu', exact: true });
+  await menu.getByRole('button', { name: /^Add .* to favorites$/ }).first().click();
+  await expect(menu.getByRole('status')).toContainText('limit of 5 favorites');
+  const pins = menu.getByRole('button', { name: /^Remove .* from favorites$/ });
   await expect(pins).toHaveCount(5);
-  await expect(menu.getByRole('button', { name: /als Favorit hinzufügen/ }).first()).toHaveAttribute('aria-disabled', 'true');
+  await expect(menu.getByRole('button', { name: /^Add .* to favorites$/ }).first()).toHaveAttribute('aria-disabled', 'true');
   await menu.getByRole('status').scrollIntoViewIfNeeded();
   await page.screenshot({ path: '.codex-tmp/favorites-limit-440.png' });
 });

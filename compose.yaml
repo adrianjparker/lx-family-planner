@@ -11,7 +11,6 @@ services:
       NODE_ENV: production
       PORT: 3001
       TZ: "${TZ:-Europe/Berlin}"
-      APP_LANGUAGE: "${APP_LANGUAGE:-de}"
       PUID: "${PUID:-1000}"
       PGID: "${PGID:-1000}"
       DATABASE_FILE: /app/data/family_planner.sqlite

@@ -787,13 +787,13 @@ test('calendar target configuration rejects reuse of shared and personal remote 
   assert.equal(setup.status, 201, JSON.stringify(setup.body));
   const reusedShared = await post('/api/integrations/nextcloud/calendar-targets', { ...connection, memberId: 'duplicate-child', calendarHref });
   assert.equal(reusedShared.status, 400);
-  assert.match(reusedShared.body.error, /bereits.*zugeordnet/i);
+  assert.match(reusedShared.body.error, /already assigned/i);
   const personal = { ...connection, username: 'personal', memberId: 'duplicate-child', calendarHref: '/remote.php/dav/calendars/personal/family/' };
   const personalResult = await post('/api/integrations/nextcloud/calendar-targets', personal);
   assert.equal(personalResult.status, 201);
   const reusedPersonal = await post('/api/integrations/nextcloud/calendar-targets', { ...personal, memberId: 'duplicate-adult' });
   assert.equal(reusedPersonal.status, 400);
-  assert.match(reusedPersonal.body.error, /bereits.*zugeordnet/i);
+  assert.match(reusedPersonal.body.error, /already assigned/i);
   const personalId = personalResult.body.target.id;
   assert.equal((await post(`/api/integrations/nextcloud/calendar-targets/${personalId}`, { enabled: false }, 'PATCH')).status, 200);
   databaseModule.createCalendarSubscription(familyId, { name: 'Generic writer', provider: 'caldav', syncMode: 'two-way', secretEncrypted: 'test-only' });

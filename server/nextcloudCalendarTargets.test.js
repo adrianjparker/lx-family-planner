@@ -83,15 +83,15 @@ test('personal targets require a current member and calendar URL', () => {
 
   assert.throws(
     () => normalizePersonalCalendarTarget({ calendarHref: '/calendars/anna' }, members),
-    /Familienmitglied/i
+    /family member/i
   );
   assert.throws(
     () => normalizePersonalCalendarTarget({ memberId: 'ben' }, members),
-    /Familienmitglied/i
+    /family member/i
   );
   assert.throws(
     () => normalizePersonalCalendarTarget({ memberId: 'anna' }, members),
-    /Kalender/i
+    /calendar/i
   );
   assert.throws(
     () => normalizePersonalCalendarTarget(
@@ -99,7 +99,7 @@ test('personal targets require a current member and calendar URL', () => {
       members,
       personalTargets
     ),
-    /bereits.*Kalenderziel/i
+    /already has a calendar target/i
   );
 });
 
@@ -127,7 +127,7 @@ test('a family stores one encrypted personal target per member', () => {
       calendarHref: '/remote.php/dav/calendars/anna/other/',
       secretEncrypted: 'another-password'
     }),
-    /bereits.*Kalenderziel/i
+    /already has a calendar target/i
   );
 });
 

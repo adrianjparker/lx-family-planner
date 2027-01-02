@@ -70,6 +70,6 @@ test('a family transfer refuses the wrong passphrase', () => {
   }, 'sicheres-umzugskennwort');
   assert.throws(
     () => decryptFamilyTransfer(bundle, 'anderes-umzugskennwort'),
-    /falsch|verändert/i
+    /wrong|changed/i
   );
 });

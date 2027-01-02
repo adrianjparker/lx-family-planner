@@ -52,7 +52,7 @@ public class LXNativePushPlugin extends Plugin {
                 .getInstance()
                 .getErrorString(playServicesStatus);
             call.reject(
-                "Google Play-Dienste sind nicht bereit: " + status + ".",
+                "Google Play services are not ready: " + status + ".",
                 "PLAY_SERVICES_" + playServicesStatus
             );
             return;
@@ -62,7 +62,7 @@ public class LXNativePushPlugin extends Plugin {
             FirebaseApp.getInstance();
         } catch (IllegalStateException error) {
             call.reject(
-                "Firebase wurde in der Android-App nicht initialisiert.",
+                "Firebase is not set up in this Android app.",
                 "FIREBASE_NOT_INITIALIZED",
                 error
             );
@@ -77,7 +77,7 @@ public class LXNativePushPlugin extends Plugin {
                 if (!task.isSuccessful()) {
                     Exception error = task.getException();
                     call.reject(
-                        "Firebase konnte keinen Geräteschlüssel erstellen: " +
+                        "Firebase could not create a device key: " +
                         safeMessage(error),
                         "FCM_TOKEN_FAILED",
                         error
@@ -87,7 +87,7 @@ public class LXNativePushPlugin extends Plugin {
                 String token = task.getResult();
                 if (token == null || token.trim().isEmpty()) {
                     call.reject(
-                        "Firebase hat einen leeren Geräteschlüssel geliefert.",
+                        "Firebase returned an empty device key.",
                         "FCM_TOKEN_EMPTY"
                     );
                     return;
@@ -99,7 +99,7 @@ public class LXNativePushPlugin extends Plugin {
     }
 
     private String safeMessage(Exception error) {
-        if (error == null) return "Unbekannter Android-Fehler";
+        if (error == null) return "Unknown Android error";
         String message = error.getLocalizedMessage();
         return message == null || message.trim().isEmpty()
             ? error.getClass().getSimpleName()

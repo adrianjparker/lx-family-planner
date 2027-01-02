@@ -45,7 +45,7 @@ public class LXAppUpdaterPlugin extends Plugin {
             call.resolve(result);
         } catch (PackageManager.NameNotFoundException error) {
             call.reject(
-                "Die installierte LX-Version konnte nicht gelesen werden.",
+                "The installed LX version could not be read.",
                 "VERSION_NOT_FOUND",
                 error
             );
@@ -60,7 +60,7 @@ public class LXAppUpdaterPlugin extends Plugin {
         try {
             downloadUri = Uri.parse(rawUrl);
         } catch (Exception error) {
-            call.reject("Die Update-Adresse ist ungültig.", "INVALID_UPDATE_URL", error);
+            call.reject("The update address is invalid.", "INVALID_UPDATE_URL", error);
             return;
         }
         if (
@@ -72,7 +72,7 @@ public class LXAppUpdaterPlugin extends Plugin {
             )
         ) {
             call.reject(
-                "Das Update muss über eine HTTP- oder HTTPS-Adresse geladen werden.",
+                "The update must be loaded from an HTTP or HTTPS address.",
                 "INVALID_UPDATE_URL"
             );
             return;
@@ -100,7 +100,7 @@ public class LXAppUpdaterPlugin extends Plugin {
             try {
                 if (!updateDirectory.exists() && !updateDirectory.mkdirs()) {
                     throw new IllegalStateException(
-                        "Der temporäre Update-Ordner konnte nicht angelegt werden."
+                        "The temporary update folder could not be created."
                     );
                 }
                 downloadApk(downloadUri.toString(), apkFile);
@@ -110,7 +110,7 @@ public class LXAppUpdaterPlugin extends Plugin {
                     !expectedSha256.equalsIgnoreCase(sha256(apkFile))
                 ) {
                     throw new SecurityException(
-                        "Die Prüfsumme des Updates stimmt nicht mit dem Server überein."
+                        "The downloaded update does not match the one on the server."
                     );
                 }
                 getActivity().runOnUiThread(() -> openInstaller(call, apkFile));
@@ -143,12 +143,12 @@ public class LXAppUpdaterPlugin extends Plugin {
             int status = connection.getResponseCode();
             if (status < 200 || status >= 300) {
                 throw new IllegalStateException(
-                    "Der Server hat das Update nicht bereitgestellt (HTTP " + status + ")."
+                    "The server did not provide the update (HTTP " + status + ")."
                 );
             }
             long declaredLength = connection.getContentLengthLong();
             if (declaredLength > MAX_APK_BYTES) {
-                throw new IllegalStateException("Die Update-Datei ist unerwartet groß.");
+                throw new IllegalStateException("The update file is larger than expected.");
             }
             try (
                 InputStream input = connection.getInputStream();
@@ -161,7 +161,7 @@ public class LXAppUpdaterPlugin extends Plugin {
                     downloaded += read;
                     if (downloaded > MAX_APK_BYTES) {
                         throw new IllegalStateException(
-                            "Die Update-Datei ist unerwartet groß."
+                            "The update file is larger than expected."
                         );
                     }
                     output.write(buffer, 0, read);
@@ -174,7 +174,7 @@ public class LXAppUpdaterPlugin extends Plugin {
             }
             if (target.length() < 1024) {
                 throw new IllegalStateException(
-                    "Die geladene Update-Datei ist unvollständig."
+                    "The downloaded update is incomplete."
                 );
             }
         } finally {
@@ -204,7 +204,7 @@ public class LXAppUpdaterPlugin extends Plugin {
             call.resolve(result);
         } catch (Exception error) {
             call.reject(
-                "Android konnte den Installationsdialog nicht öffnen: " +
+                "Android could not open the install screen: " +
                     safeMessage(error),
                 "UPDATE_INSTALLER_FAILED",
                 error

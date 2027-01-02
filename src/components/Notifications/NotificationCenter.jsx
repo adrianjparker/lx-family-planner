@@ -180,7 +180,7 @@ function localDateKey(date = new Date()) {
 }
 
 export default function NotificationCenter() {
-  const { t, i18n } = useTranslation('notifications');
+  const { t } = useTranslation('notifications');
   const {
     activeMember,
     activeHousehold,
@@ -271,7 +271,6 @@ export default function NotificationCenter() {
     activeHousehold,
     activeMember,
     events,
-    i18n.language,
     meals,
     shoppingItems,
     tasks

@@ -33,7 +33,6 @@ import { useNavigationTabs } from '../../hooks/useNavigationTabs';
 import { useNavigationFavorites } from '../../hooks/useNavigationFavorites';
 import { useViewportScrollLock } from '../../hooks/useViewportScrollLock';
 import { PRODUCT_NAME } from '../../../shared/brand.js';
-import LanguageSwitcher from '../LanguageSwitcher';
 import ProfileAvatar from './ProfileAvatar';
 
 const CLOSE_ANIMATION_MS = 190;
@@ -336,9 +335,7 @@ export default function SidePanel({
                 </div>
                 {isSettingsOpen && (
                   <div className="side-panel-subs" id="side-panel-settings">
-                    {actionButtons.slice(0, -1)}
-                    <LanguageSwitcher />
-                    {actionButtons.slice(-1)}
+                    {actionButtons}
                   </div>
                 )}
               </>
