@@ -85,7 +85,7 @@ export function birthdayEventCopy(event, t) {
   const name = String(event.birthdayMemberName || '').trim() ||
     String(event.title || '')
       .replace(/^🎂\s*/, '')
-      .replace(/\s+hat Geburtstag$/, '')
+      .replace(/^It's (.+)'s birthday$/, '$1')
       .trim();
   return {
     title: t('common:birthdays.eventTitle', { name }),

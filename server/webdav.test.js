@@ -214,6 +214,6 @@ test('WebDAV unterstützt Ordner, Upload, Download und Löschen', async () => {
 test('WebDAV-Zugangsdatenfehler werden verständlich gemeldet', async () => {
   await assert.rejects(
     inspectWebDav({ ...connection, password: 'falsch' }),
-    error => error.statusCode === 401 && /Passwort abgelehnt/.test(error.message)
+    error => error.statusCode === 401 && /rejected the username or password/.test(error.message)
   );
 });
