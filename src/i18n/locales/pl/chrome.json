@@ -7,6 +7,8 @@
     "favorites": "Ulubione",
     "favoritesAria": "Ulubione obszary",
     "allAreas": "Wszystkie obszary",
+    "search": "Szukaj w menu …",
+    "searchEmpty": "Nic nie znaleziono.",
     "favoritesHint": "Użyj gwiazdki, aby wybrać do {{count}} skrótów.",
     "favoriteAddAria": "Dodaj {{name}} do ulubionych",
     "favoriteRemoveAria": "Usuń {{name}} z ulubionych",

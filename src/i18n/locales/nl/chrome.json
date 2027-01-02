@@ -7,6 +7,8 @@
     "favorites": "Favorieten",
     "favoritesAria": "Favoriete onderdelen",
     "allAreas": "Alle onderdelen",
+    "search": "Zoeken in het menu …",
+    "searchEmpty": "Niets gevonden.",
     "favoritesHint": "Kies met de ster maximaal {{count}} snelkoppelingen.",
     "favoriteAddAria": "{{name}} aan favorieten toevoegen",
     "favoriteRemoveAria": "{{name}} uit favorieten verwijderen",

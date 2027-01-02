@@ -7,6 +7,8 @@
     "favorites": "Favoris",
     "favoritesAria": "Espaces favoris",
     "allAreas": "Tous les espaces",
+    "search": "Rechercher dans le menu …",
+    "searchEmpty": "Aucun résultat.",
     "favoritesHint": "Utilisez l’étoile pour choisir jusqu’à {{count}} raccourcis.",
     "favoriteAddAria": "Ajouter {{name}} aux favoris",
     "favoriteRemoveAria": "Retirer {{name}} des favoris",

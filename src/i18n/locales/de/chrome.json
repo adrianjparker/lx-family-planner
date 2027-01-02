@@ -7,6 +7,8 @@
     "favorites": "Favoriten",
     "favoritesAria": "Favorisierte Bereiche",
     "allAreas": "Alle Bereiche",
+    "search": "Bereich suchen …",
+    "searchEmpty": "Nichts gefunden.",
     "favoritesHint": "Mit dem Stern bis zu {{count}} Schnellzugriffe festlegen.",
     "favoriteAddAria": "{{name}} als Favorit hinzufügen",
     "favoriteRemoveAria": "{{name}} aus Favoriten entfernen",

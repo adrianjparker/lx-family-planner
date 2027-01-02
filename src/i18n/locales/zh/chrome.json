@@ -7,6 +7,8 @@
     "favorites": "收藏",
     "favoritesAria": "收藏的版块",
     "allAreas": "全部版块",
+    "search": "搜索菜单…",
+    "searchEmpty": "未找到结果。",
     "favoritesHint": "用星标选择最多{{count}}个快捷入口。",
     "favoriteAddAria": "把{{name}}加入收藏",
     "favoriteRemoveAria": "把{{name}}移出收藏",
